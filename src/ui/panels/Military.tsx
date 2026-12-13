@@ -111,8 +111,7 @@ function Wars() {
               <div className="col" style={{ marginTop: 8 }}>
                 <label className="col small">Условия мира
                   <select value={kind} onChange={(e) => setKind(e.target.value as PeaceKind)}>
-                    {(['white', 'cede', 'reparations', 'annex', ...(s.countries[enemy].faction ? [] : [])] as PeaceKind[]).map((k) => <option key={k} value={k}>{PEACE_NAMES[k]}</option>)}
-                    {s.countries[me].faction ? <option value="independence">{PEACE_NAMES.independence}</option> : null}
+                    {(['white', 'cede', 'reparations', 'annex'] as PeaceKind[]).map((k) => <option key={k} value={k}>{PEACE_NAMES[k]}</option>)}
                   </select>
                 </label>
                 <div className="tiny">Оценка советников: противник {ev.score > 0 ? <b className="pos">скорее согласится</b> : <b className="neg">скорее откажет</b>} ({ev.reasons.map((r) => `${r.label} ${r.value > 0 ? '+' : ''}${r.value}`).join('; ')})</div>

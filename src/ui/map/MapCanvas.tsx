@@ -69,12 +69,20 @@ export function MapCanvas({ pickMode, highlight, onPick, initialFocus }: Props) 
     c.tx = mw < w ? (w - mw) / 2 : Math.min(w * 0.3, Math.max(w * 0.7 - mw, c.tx));
     c.ty = mh < h ? (h - mh) / 2 : Math.min(h * 0.3, Math.max(h * 0.7 - mh, c.ty));
   };
+  /** Центр видимой части карты: на широком экране правая панель закрывает часть холста. */
+  const viewCenter = () => {
+    const { w, h } = size.current;
+    const panelOpen = !pickMode && !!store.panel && w > 700;
+    const pw = panelOpen ? Math.min(440, w * 0.45) : 0;
+    return { cx: (w - pw) / 2, cy: h / 2 };
+  };
   const focusOn = (pid: number, k?: number) => {
     const p = prov(pid);
     const c = cam.current, { w, h } = size.current;
     c.k = k ?? Math.max(c.k, Math.min(w, h) / 260);
-    c.tx = w / 2 - p.x * c.k;
-    c.ty = h / 2 - p.y * c.k;
+    const { cx, cy } = viewCenter();
+    c.tx = cx - p.x * c.k;
+    c.ty = cy - p.y * c.k;
     clampCam();
     dirty.current = true;
   };
@@ -93,10 +101,17 @@ export function MapCanvas({ pickMode, highlight, onPick, initialFocus }: Props) 
     const ro = new ResizeObserver(() => {
       const r = cv.getBoundingClientRect();
       const dpr = Math.min(2, window.devicePixelRatio || 1);
+      // При изменении размера сохраняем точку карты в центре экрана
+      const prev = size.current, c0 = cam.current;
+      if (fitted.current && prev.w > 0 && (prev.w !== r.width || prev.h !== r.height)) {
+        const mx = (prev.w / 2 - c0.tx) / c0.k, my = (prev.h / 2 - c0.ty) / c0.k;
+        c0.tx = r.width / 2 - mx * c0.k;
+        c0.ty = r.height / 2 - my * c0.k;
+      }
       size.current = { w: r.width, h: r.height, dpr };
       cv.width = Math.round(r.width * dpr);
       cv.height = Math.round(r.height * dpr);
-      if (!fitted.current && r.width > 0) {
+      if (!fitted.current && r.width > 200 && r.height > 150) {
         fitted.current = true;
         const c = cam.current;
         c.k = Math.min(r.width / geo.width, r.height / geo.height) * 1.05;
