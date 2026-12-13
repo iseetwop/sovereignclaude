@@ -21,7 +21,7 @@ import { seedRng, hashStr, noise } from './rng';
 import { ENGINE_VERSION, SAVE_VERSION, clamp, nextId, relMut, ownedProvs, provIndex } from './state';
 import { initPolitics, computeGroupShares, computeInfluence, buildLegislature } from './systems/politics';
 import { initEconomy, provinceOutput } from './systems/economy';
-import { militaryQualityCap, soldierCost } from './systems/military';
+import { militaryQualityCap, soldierCost, upkeepRequired } from './systems/military';
 import { initModules } from './modules';
 import { createFaction } from './systems/events';
 
@@ -249,6 +249,7 @@ export function newGame(opts: NewGameOptions): GameState {
   // ---------- Экономика, армии ----------
   for (const c of Object.values(s.countries)) initEconomy(s, c);
   for (const c of Object.values(s.countries)) createInitialArmies(s, c);
+  for (const c of Object.values(s.countries)) c.mil.upkeep = upkeepRequired(s, c);
 
   // ---------- Война России и Украины ----------
   if (s.countries.RUS && s.countries.UKR) {

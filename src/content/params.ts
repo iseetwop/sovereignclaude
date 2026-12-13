@@ -28,7 +28,7 @@ export const WORLD = {
   draftable: 0.04,
 };
 
-export const TAX_NAMES = { direct: 'Подоходный и корпоративный налоги', indirect: 'НДС и акцизы', tariff: 'Импортные пошлины' };
+export const TAX_NAMES = { direct: 'Прямые налоги и соцвзносы (эффективная ставка)', indirect: 'НДС и акцизы (эффективная ставка)', tariff: 'Импортные пошлины (средняя ставка)' };
 
 /** Доходы бюджета (сектор госуправления), доля ВВП — уточнения к расчёту по уровню дохода. */
 export const REVENUE_SHARE: Record<string, number> = {

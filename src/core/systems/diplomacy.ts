@@ -7,7 +7,7 @@ import { RIVALS_2026, FRIENDS_2026, ORGS_2026 } from '../../content/world2026';
 import { CULTURE_GROUP } from '../../content/geo';
 import {
   clamp, relGet, relMut, addOpinion, addTrust, atWar, warBetween, treatyBetween, sanctions, sameOrg, nextId, news, chronicle,
-  isPlayer, warsOf, defensiveAllies, enemiesOf, sideOf, ownedProvs, sum, living,
+  isPlayer, warsOf, defensiveAllies, enemiesOf, sideOf, ownedProvs, sum, living, modeFactor,
 } from '../state';
 import { prov } from '../map/world';
 import { militaryStrength } from './military';
@@ -89,7 +89,7 @@ export function neighbors(s: GameState, a: CountryId): Set<CountryId> {
 /** Срок рассмотрения предложения: государства отвечают не сразу. */
 function considerDays(s: GameState, kind: MessageKind, to: CountryId): number {
   const base: Partial<Record<MessageKind, number>> = { alliance: 21, nap: 14, trade: 14, access: 10, guarantee: 10, peace: 7, ultimatum: 5, embassy: 7, subsidy: 5, demand_peace: 7, call_to_arms: 3, join_org: 30 };
-  return Math.round((base[kind] ?? 10) * (0.7 + rand(s) * 0.6));
+  return Math.round((base[kind] ?? 10) * (0.7 + rand(s) * 0.6) * modeFactor(s, 'diplomacy'));
 }
 
 export function sendMessage(s: GameState, m: { kind: MessageKind; from: CountryId; to: CountryId; terms: Record<string, any>; orderId?: string }): DiploMessage {

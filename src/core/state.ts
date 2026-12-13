@@ -172,6 +172,26 @@ export function lastEvent(s: GameState, key: string): number {
   return s.events[key] ?? -1e9;
 }
 
+/**
+ * Режим сложности одинаково влияет на всех участников: скорость бюрократии, сроки переговоров,
+ * точность сведений о других странах. Он не даёт игроку отдельных бонусов.
+ */
+export function modeFactor(s: GameState, key: 'diplomacy' | 'projects' | 'laws' | 'fog'): number {
+  const m = s.campaign.mode;
+  const table = {
+    arcade: { diplomacy: 0.5, projects: 0.75, laws: 1.5, fog: 0 },
+    realistic: { diplomacy: 1, projects: 1, laws: 1, fog: 0.08 },
+    hardcore: { diplomacy: 1.4, projects: 1.2, laws: 0.8, fog: 0.15 },
+  } as const;
+  return table[m]?.[key] ?? 1;
+}
+export const MODE_NAMES = { arcade: 'Аркадный', realistic: 'Реалистичный', hardcore: 'Хардкор' } as const;
+export const MODE_DESC = {
+  arcade: 'Переговоры и стройки идут быстрее, сведения о других странах точны.',
+  realistic: 'Обычные сроки; о странах без посольства известны лишь оценки.',
+  hardcore: 'Медленная бюрократия и переговоры; данные о неблизких странах заметно неточны.',
+} as const;
+
 export const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const sum = (arr: number[]) => arr.reduce((x, y) => x + y, 0);

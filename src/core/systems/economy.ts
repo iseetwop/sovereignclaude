@@ -540,6 +540,8 @@ export function monthLabel(s: GameState, key: string): string {
 export function projectCost(s: GameState, type: string, provId: ProvinceId | null, c: Country): number {
   const t = PROJECT_TYPE[type];
   if (!t) return 0;
-  if (t.scope === 'country' || provId === null) return Math.max(t.minCost, c.eco.gdp * 0.0005 + t.minCost);
-  return Math.max(t.minCost, t.costShare * provinceOutput(s, provId));
+  // Минимальная смета масштабируется размером экономики: малой стране не нужен порт за полмиллиарда
+  const minCost = t.minCost * clamp(c.eco.gdp / 200, 0.02, 1);
+  if (t.scope === 'country' || provId === null) return Math.max(minCost, c.eco.gdp * 0.0005 + minCost);
+  return Math.max(minCost, t.costShare * provinceOutput(s, provId));
 }

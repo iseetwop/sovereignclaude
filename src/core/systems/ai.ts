@@ -4,7 +4,7 @@
  */
 import type { Army, Country, CountryId, GameState, ProvinceId, War } from '../types';
 import { clamp, atWar, warsOf, enemiesOf, sideOf, treatyBetween, sanctions, ownedProvs, ctrlProvs, defensiveAllies, isPlayer, living, nextId } from '../state';
-import { marketAccess, repayMarket, BUDGET_LINES, declareDefault, gdpPerCapita, borrowMarket } from './economy';
+import { marketAccess, repayMarket, BUDGET_LINES, declareDefault, gdpPerCapita, borrowMarket, projectCost } from './economy';
 import { armyPower, findPath, militaryStrength, recruit, armiesOf, canEnter, hostileProvince, orderMove, upkeepRequired } from './military';
 import { opinion, sendMessage, neighbors, imposeSanctions, liftSanctions, improveRelations, evaluate } from './diplomacy';
 import { declareWar, peaceAcceptance, demandableProvinces, peaceSummary, type PeaceTerms } from './war';
@@ -114,6 +114,7 @@ function projects(s: GameState, c: Country) {
   } else {
     target = own.slice().sort((a, b) => s.provinces[b].pop - s.provinces[a].pop)[Math.floor(rand(s) * Math.min(5, own.length))];
   }
+  if (projectCost(s, type, target, c) > e.gdp * 0.01) return;
   startProject(s, c, type, target);
 }
 
@@ -175,7 +176,7 @@ function diplomacy(s: GameState, c: Country) {
 function considerWar(s: GameState, c: Country) {
   if (warsOf(s, c.id).length || c.stability < 45 || c.mil.exhaustion > 0.1) return;
   if (s.clock.day - c.ai.lastWar < 5 * 365) return;
-  const p = c.ai.aggression * 0.004 * (c.regime === 'dem' ? 0.15 : 1);
+  const p = c.ai.aggression * 0.008 * (c.regime === 'dem' ? 0.15 : 1);
   if (!chance(s, p)) return;
   // Цель — сосед с притязаниями или соперник
   const targets = [...neighbors(s, c.id)].filter((t) => {
@@ -189,6 +190,8 @@ function considerWar(s: GameState, c: Country) {
     const mine = militaryStrength(s, c.id);
     const theirs = militaryStrength(s, t) + defensiveAllies(s, t).reduce((a, x) => a + militaryStrength(s, x) * 0.6, 0);
     const nukeDeterrent = s.countries[t].nuclear && !c.nuclear ? 0 : s.countries[t].nuclear ? 0.3 : 1;
+    // Ядерное сдерживание: война с ядерной державой начинается крайне редко
+    if (s.countries[t].nuclear && !chance(s, 0.15)) continue;
     if (mine > theirs * (2.2 - c.ai.aggression) && nukeDeterrent > 0.2 && opinion(s, c.id, t) < -30) {
       const claims = c.ai.claims.filter((pp) => s.provinces[pp].o === t);
       if (claims.length && chance(s, 0.4)) {

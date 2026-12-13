@@ -27,7 +27,7 @@ export function findCountry(s: GameState, text: string): string | null {
     const nameWords = norm(c.name).split(/[^а-яa-z0-9-]+/).filter(Boolean);
     if (nameWords.length === 0) continue;
     // Аббревиатуры (США, КНДР, ОАЭ) — точное совпадение
-    if (nameWords.length === 1 && nameWords[0].length <= 4 && nameWords[0] === nameWords[0].toUpperCase().toLowerCase()) {
+    if (c.name === c.name.toUpperCase() && c.name.length <= 5) {
       if (words.includes(nameWords[0])) { const sc = 10; if (sc > bestScore) { best = c.id; bestScore = sc; } }
       continue;
     }
@@ -145,7 +145,7 @@ export function parseOrder(s: GameState, input: string): ParseResult {
     if (v !== null) { res.actions.push({ type: 'set_printing', value: v }); return res; }
   }
   // Война и мир
-  if (/объяв\w* войн/.test(t)) {
+  if (/объяв[а-яёa-z]* войн/.test(t)) {
     const c = findCountry(s, t);
     if (c) { res.actions.push({ type: 'declare_war', target: c }); return res; }
     res.notes.push('Не удалось определить страну.');
@@ -163,8 +163,8 @@ export function parseOrder(s: GameState, input: string): ParseResult {
   }
   // Дипломатия
   const proposals: [RegExp, MessageKind][] = [
-    [/(оборонительн\w* союз|союз|альянс)/, 'alliance'], [/ненападен/, 'nap'], [/торгов\w* (соглашен|договор)|свободн\w* торгов/, 'trade'],
-    [/(прав\w* прохода|проход войск|военн\w* доступ)/, 'access'], [/гарант/, 'guarantee'], [/(восстанов\w* (дип|отнош)|открыть посольств)/, 'embassy'],
+    [/(оборонительн[а-яёa-z]* союз|союз|альянс)/, 'alliance'], [/ненападен/, 'nap'], [/торгов[а-яёa-z]* (соглашен|договор)|свободн[а-яёa-z]* торгов/, 'trade'],
+    [/(прав[а-яёa-z]* прохода|проход войск|военн[а-яёa-z]* доступ)/, 'access'], [/гарант/, 'guarantee'], [/(восстанов[а-яёa-z]* (дип|отнош)|открыть посольств)/, 'embassy'],
   ];
   if (/(предлож|заключ|подпис|договор|восстанов|открыть посольств|гарантир)/.test(t)) {
     for (const [re, kind] of proposals) {
@@ -177,11 +177,11 @@ export function parseOrder(s: GameState, input: string): ParseResult {
     const c = findCountry(s, t);
     if (c) { res.actions.push({ type: 'sanction', target: c, on: !/(снять|отмен|убрать)/.test(t) }); return res; }
   }
-  if (/(улучш\w* отнош|визит|переговор)/.test(t)) {
+  if (/(улучш[а-яёa-z]* отнош|визит|переговор)/.test(t)) {
     const c = findCountry(s, t);
     if (c) { res.actions.push({ type: 'improve', target: c }); return res; }
   }
-  if (/разорв\w* (дип|отнош)/.test(t)) {
+  if (/разорв[а-яёa-z]* (дип|отнош)/.test(t)) {
     const c = findCountry(s, t);
     if (c) { res.actions.push({ type: 'sever', target: c }); return res; }
   }
@@ -205,7 +205,7 @@ export function parseOrder(s: GameState, input: string): ParseResult {
     const armies = Object.values(s.armies).filter((a) => a.owner === me);
     const num1 = t.match(/(\d+)-?(?:я|ю|й)?\s*арми/);
     const army = num1 ? armies.find((a) => a.name.startsWith(`${num1[1]}-я`)) : armies[0];
-    const p = findProvince(s, t.replace(/\d+-?(я|ю|й)?\s*арми\w*/, ''));
+    const p = findProvince(s, t.replace(/\d+-?(я|ю|й)?\s*арми[а-яёa-z]*/, ''));
     if (army && p !== null) { res.actions.push({ type: 'move', army: army.id, to: p }); return res; }
   }
   // Проекты

@@ -5,7 +5,7 @@
 import type { Country, GameState, Project, ProvinceId, ResearchProgram } from '../types';
 import { TECH, TECHS, STAGES } from '../../content/tech';
 import { PROJECT_TYPE } from '../../content/projects';
-import { clamp, nextId, news, chronicle, isPlayer, living, ownedProvs, addOpinion } from '../state';
+import { clamp, nextId, news, chronicle, isPlayer, living, ownedProvs, addOpinion, modeFactor } from '../state';
 import { lawSum, techSum, projectCost } from './economy';
 import { adminEfficiency } from './politics';
 import { provinceNames, prov } from '../map/world';
@@ -121,7 +121,7 @@ export function startProject(s: GameState, c: Country, type: string, provId: Pro
   const name = provId !== null ? provinceNames(2026)[provId] : c.name;
   const p: Project = {
     id: nextId(s, 'p'), country: c.id, type, title: `${t.name}: ${name}`, prov: provId, cost, spent: 0, progress: 0,
-    duration: Math.round(t.months * 30.4), started: s.clock.day, status: 'executing', load: t.load, commissioned: null, orderId,
+    duration: Math.round(t.months * 30.4 * modeFactor(s, 'projects')), started: s.clock.day, status: 'executing', load: t.load, commissioned: null, orderId,
   };
   s.projects.push(p);
   return p;

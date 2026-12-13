@@ -9,7 +9,7 @@ import { POLICY, lawOption, POLICIES } from '../../content/laws';
 import { RULER_TITLE } from '../../content/params';
 import { CULTURE_GROUP } from '../../content/geo';
 import { prov } from '../map/world';
-import { clamp, ctrlProvs, ownedProvs, warsOf, isPlayer, news, chronicle, sum } from '../state';
+import { clamp, ctrlProvs, ownedProvs, warsOf, isPlayer, news, chronicle, sum, modeFactor } from '../state';
 import { lawSum, gdpPerCapita, BUDGET_LINES, BUDGET_NAMES, occupiedShare, type Factor } from './economy';
 import { ymdArray, toJDN, formatDate } from '../calendar';
 import { pct } from '../format';
@@ -259,7 +259,10 @@ export function initPolitics(s: GameState, c: Country) {
 
 export function provinceUnrestTarget(s: GameState, c: Country, id: number): number {
   const p = s.provinces[id];
-  let u = Math.max(0, (55 - c.stability) / 100);
+  let u = Math.max(0, (60 - c.stability) / 60) * 0.8;
+  u += sum(c.groups.map((g) => g.influence * g.radical)) * 0.25;
+  const wars = warsOf(s, c.id);
+  if (wars.length && wars.every((w) => w.defenders.members.includes(c.id)) && p.culture === c.culture) u -= 0.15;
   const cg = CULTURE_GROUP[p.culture], ccg = CULTURE_GROUP[c.culture];
   if (p.culture !== c.culture) u += (cg && cg === ccg ? 0.05 : 0.15) * (1 + lawSum(c, 'minorityUnrest') * 2);
   if (p.c !== p.o) u += 0.35;
@@ -292,7 +295,7 @@ export function monthlyPolitics(s: GameState, c: Country) {
   for (const [pid, impl] of Object.entries(c.lawImpl)) {
     if (impl >= 1) continue;
     const pol = POLICY[pid];
-    c.lawImpl[pid] = Math.min(1, impl + eff / Math.max(1, pol?.months ?? 6));
+    c.lawImpl[pid] = Math.min(1, impl + (eff * modeFactor(s, 'laws')) / Math.max(1, pol?.months ?? 6));
     if (c.lawImpl[pid] >= 1 && isPlayer(s, c.id)) {
       const opt = lawOption(pid, c.laws[pid]);
       news(s, 'national', `Закон внедрён: ${opt?.name ?? pid}`, `Реформа «${pol?.name}» полностью вступила в силу.`, { scope: c.id, importance: 1 });

@@ -344,12 +344,12 @@ export function resolveEventDecision(s: GameState, d: Decision, optionId: string
 // ---------------------------------------------------------------------------
 /** Восстания: провинции с высоким недовольством могут подняться против власти. */
 function checkRevolt(s: GameState, c: Country) {
-  const hot = ownedProvs(s, c.id).filter((p) => s.provinces[p].c === c.id && s.provinces[p].unrest > 0.72);
+  const hot = ownedProvs(s, c.id).filter((p) => s.provinces[p].c === c.id && s.provinces[p].unrest > 0.6);
   if (!hot.length) return;
   const key = `revolt:${c.id}`;
   if (s.clock.day - lastEvent(s, key) < 365) return;
   const avg = hot.reduce((a, p) => a + s.provinces[p].unrest, 0) / hot.length;
-  if (!chance(s, (avg - 0.7) * 0.6)) return;
+  if (!chance(s, (avg - 0.55) * 0.8)) return;
   s.events[key] = s.clock.day;
   // Восстание охватывает соседние беспокойные провинции той же культуры
   const seed = hot.sort((a, b) => s.provinces[b].unrest - s.provinces[a].unrest)[0];
@@ -373,11 +373,12 @@ export function createFaction(s: GameState, owner: Country, provs: ProvinceId[],
     stability: 50, legitimacy: 30, nuclear: false,
   });
   clone.ruler = { name: '', title: 'Командующий', born: null, since: s.clock.day, skill: 0.4 + rand(s) * 0.3, heir: null };
-  clone.eco = { ...owner.eco, gdp: 0, treasury: 0.01, debt: 0, loans: [], ledger: [], arrears: 0, printing: 0, printed12: 0, defaults: 0, reserves: 0, acc: { rev: {}, exp: {}, fin: 0, principal: 0 }, monthStart: 0.01, revenue: 0, expense: 0 };
+  // clone — глубокая копия, поэтому вложенные объекты (налоги и пр.) не разделяются с государством
+  clone.eco = { ...clone.eco, gdp: 0, treasury: 0.01, debt: 0, loans: [], ledger: [], arrears: 0, printing: 0, printed12: 0, defaults: 0, reserves: 0, acc: { rev: {}, exp: {}, fin: 0, principal: 0 }, monthStart: 0.01, revenue: 0, expense: 0 };
   clone.eco.budget = { admin: 0.01, military: 0.12, infra: 0, education: 0, health: 0.005, social: 0, research: 0, court: 0.005 };
   clone.expect = { budget: { ...clone.eco.budget }, tax: { ...clone.eco.tax } };
-  clone.demo = { ...owner.demo, total: pop };
-  clone.ai = { ...owner.ai, aggression: 0.8, rivals: [owner.id], claims: [...provs], target: owner.id, plan: null, phase: (owner.ai.phase % 28) + 1 };
+  clone.demo = { ...clone.demo, total: pop };
+  clone.ai = { ...clone.ai, aggression: 0.8, rivals: [owner.id], claims: [...provs], target: owner.id, plan: null, phase: (owner.ai.phase % 28) + 1 };
   clone.tech = { known: { ...owner.tech.known }, programs: [] };
   clone.mil = { manpower: pop * 0.01, navy: 0, navyReady: 0, mobilization: 0.5, exhaustion: 0, upkeep: 0 };
   s.countries[id] = clone;
