@@ -12,15 +12,24 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "map:build": "tsx scripts/build-map.ts",
-    "sim:bench": "tsx scripts/bench.ts"
+    "sim:bench": "tsx scripts/bench.ts",
+    "android:sync": "npm run build && cap sync android",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
+    "android:icons": "python3 scripts/make-icons.py"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.2",
     "@fontsource/cormorant-garamond": "^5.3.1",
     "@fontsource/inter": "^5.3.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
     "@types/d3-delaunay": "^6.0.4",
     "@types/d3-geo": "^3.1.1",
     "@types/node": "^22.20.8",

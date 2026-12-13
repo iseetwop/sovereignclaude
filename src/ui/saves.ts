@@ -4,6 +4,7 @@
 import type { GameState } from '../core/types';
 import { serialize, loadSave, saveSummary, type LoadResult } from '../core/save';
 import { formatDate } from '../core/calendar';
+import { isNative, shareTextFile } from './native';
 
 export interface SaveMeta { id: string; name: string; saved: string; country: string; date: string; mode: string; size: number; auto: boolean }
 interface SaveRecord extends SaveMeta { data: string }
@@ -104,12 +105,16 @@ export async function autosave(s: GameState) {
   await put({ ...meta(s, id, 'Автосохранение', true, data.length), data });
 }
 
-export function exportSave(s: GameState) {
-  const blob = new Blob([serialize(s)], { type: 'application/json' });
-  const a = document.createElement('a');
+export async function exportSave(s: GameState): Promise<void> {
   const c = s.countries[s.player.country];
+  const name = `sovereign-${c?.id ?? 'game'}-${formatDate(s.clock.day, s.clock.calendar).replace(/\s+/g, '-')}.json`;
+  const text = serialize(s);
+  // В Android-приложении ссылка download не работает — файл передаётся через «Поделиться»
+  if (isNative()) { await shareTextFile(name, text); return; }
+  const blob = new Blob([text], { type: 'application/json' });
+  const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `sovereign-${c?.id ?? 'game'}-${formatDate(s.clock.day, s.clock.calendar).replace(/\s+/g, '-')}.json`;
+  a.download = name;
   document.body.appendChild(a);
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);

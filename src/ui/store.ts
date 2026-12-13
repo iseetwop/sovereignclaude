@@ -71,6 +71,34 @@ class Store {
   }
   quit() { this.pause(); this.s = null; this.screen = 'menu'; this.bump(); }
 
+  private lastBack = 0;
+  /** Системная кнопка «Назад» (Android): закрывает верхний слой интерфейса. false — свернуть приложение. */
+  handleBack(): boolean {
+    if (this.screen === 'newgame') { this.s = null; this.setScreen('menu'); return true; }
+    if (this.screen !== 'game' || !this.s) return false;
+    if (this.targeting) { this.targeting = false; this.bump(); return true; }
+    if (this.selArmy) { this.selArmy = null; this.bump(); return true; }
+    if (this.selProv !== null) { this.selectProvince(null); return true; }
+    if (this.panel) { this.panel = null; this.bump(); return true; }
+    if (this.speed > 0) { this.pause(); this.toast('Пауза'); return true; }
+    const now = Date.now();
+    if (now - this.lastBack < 2500) return false;
+    this.lastBack = now;
+    this.toast('Нажмите «Назад» ещё раз, чтобы свернуть игру');
+    return true;
+  }
+
+  /** Приложение уходит в фон: пауза и автосохранение. */
+  onBackground() {
+    if (!this.s || this.screen !== 'game') return;
+    this.speed = 0;
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
+    this.lastAutosaveDay = this.s.clock.day;
+    autosave(this.s).catch(() => { /* хранилище недоступно */ });
+    this.bump();
+  }
+
   act(a: Action, text?: string): ActionResult {
     if (!this.s) return { ok: false, message: 'Игра не начата' };
     const r = dispatch(this.s, a, text);

@@ -27,9 +27,9 @@ export function SavesPanel() {
         <div className="row"><input type="text" className="grow" placeholder="Название" value={name} onChange={(e) => setName(e.target.value)} aria-label="Название сохранения" />
           <button className="btn primary" onClick={() => saveGame(s, name).then(() => { store.toast('Игра сохранена', 'ok'); setName(''); refresh(); }).catch(() => store.toast('Не удалось сохранить', 'err'))}>Сохранить</button></div>
         <div className="row wrap">
-          <button className="btn" onClick={() => exportSave(s)}>Экспорт в файл</button>
+          <button className="btn" onClick={() => exportSave(s).catch((e) => store.toast(`Не удалось экспортировать: ${String(e?.message ?? e)}`, 'err'))}>Экспорт в файл</button>
           <button className="btn" onClick={() => fileRef.current?.click()}>Импорт из файла</button>
-          <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) importSave(f).then(apply); e.target.value = ''; }} />
+          <input ref={fileRef} type="file" accept=".json,application/json,text/plain,application/octet-stream" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) importSave(f).then(apply); e.target.value = ''; }} />
         </div>
         {errs.map((x, i) => <p key={i} className="neg small">{x}</p>)}
       </div>

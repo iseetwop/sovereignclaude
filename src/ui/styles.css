@@ -162,9 +162,9 @@ details.factors[open] summary::before { content: '▾ '; }
 .module-toggle input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--gold); }
 
 /* Игровой экран */
-.game { display: grid; grid-template-columns: var(--nav-w) 1fr; grid-template-rows: var(--topbar) 1fr; height: 100vh; }
+.game { display: grid; grid-template-columns: var(--nav-w) 1fr; grid-template-rows: calc(var(--topbar) + env(safe-area-inset-top, 0px)) 1fr; height: 100vh; }
 .topbar {
-  grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 0 12px; padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right));
+  grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: env(safe-area-inset-top, 0px) 12px 0; padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right));
   background: linear-gradient(180deg, #121f36, #0d1729); border-bottom: 1px solid var(--line); position: relative; z-index: 5; min-width: 0;
 }
 .topbar .who { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -208,7 +208,7 @@ details.factors[open] summary::before { content: '▾ '; }
 .mapmodes button[aria-pressed=true] { border-color: var(--gold); color: var(--gold-2); }
 .zoom { position: absolute; right: 12px; bottom: 44px; display: flex; flex-direction: column; gap: 4px; z-index: 2; }
 .zoom button { width: 36px; height: 36px; background: rgba(12,21,38,0.9); border: 1px solid var(--line-soft); border-radius: 6px; color: var(--text); font-size: 18px; }
-.map-hint { position: absolute; left: 12px; top: 12px; background: rgba(12,21,38,0.88); border: 1px solid var(--line-soft); border-radius: 6px; padding: 6px 10px; font-size: 12px; color: var(--text-2); z-index: 1; pointer-events: none; }
+.map-hint { position: absolute; left: 12px; top: calc(12px + env(safe-area-inset-top, 0px)); background: rgba(12,21,38,0.88); border: 1px solid var(--line-soft); border-radius: 6px; padding: 6px 10px; font-size: 12px; color: var(--text-2); z-index: 1; pointer-events: none; }
 .legend { position: absolute; left: 12px; top: 56px; background: rgba(12,21,38,0.88); border: 1px solid var(--line-soft); border-radius: 6px; padding: 6px 10px; font-size: 11px; z-index: 1; color: var(--text-2); max-width: 260px; }
 .legend .grad { height: 8px; width: 200px; border-radius: 4px; margin: 4px 0; }
 .ticker {
@@ -230,7 +230,7 @@ details.factors[open] summary::before { content: '▾ '; }
 .modal .option:hover { border-color: var(--gold); background: rgba(201,164,92,0.07); }
 .modal .option b { display: block; color: var(--text); font-weight: 600; }
 .modal .option span { color: var(--text-2); font-size: 12.5px; }
-.toasts { position: fixed; top: calc(var(--topbar) + 10px); left: 50%; transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; width: min(520px, calc(100% - 24px)); }
+.toasts { position: fixed; top: calc(var(--topbar) + env(safe-area-inset-top, 0px) + 10px); left: 50%; transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; width: min(520px, calc(100% - 24px)); }
 .toast { background: rgba(14,24,41,0.97); border: 1px solid var(--line); padding: 8px 14px; border-radius: 8px; box-shadow: var(--shadow); font-size: 13px; pointer-events: auto; }
 .toast.err { border-color: rgba(208,97,79,0.7); }
 .toast.ok { border-color: rgba(111,170,106,0.6); }
@@ -255,7 +255,7 @@ details.factors[open] summary::before { content: '▾ '; }
 .bnav { display: none; }
 @media (max-width: 860px) {
   :root { --topbar: 52px; }
-  .game { grid-template-columns: 1fr; grid-template-rows: var(--topbar) 1fr auto; }
+  .game { grid-template-columns: 1fr; grid-template-rows: calc(var(--topbar) + env(safe-area-inset-top, 0px)) 1fr auto; }
   .nav { display: none; }
   .stage { grid-column: 1; }
   .bnav {

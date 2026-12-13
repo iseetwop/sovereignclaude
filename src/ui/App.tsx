@@ -4,6 +4,7 @@ import { initWorld, type WorldData } from '../core/map/world';
 import { MainMenu } from './screens/MainMenu';
 import { NewGame } from './screens/NewGame';
 import { GameScreen } from './screens/GameScreen';
+import { initNative, isNative } from './native';
 
 /** Загрузка карты с индикатором прогресса. */
 async function loadWorld() {
@@ -36,6 +37,13 @@ export function App() {
     loadWorld().then(() => { store.loadProgress = 1; store.setScreen('menu'); }).catch((e) => { store.loadError = String(e?.message ?? e); store.bump(); });
   }, []);
   useEffect(() => {
+    initNative({ back: () => store.handleBack(), background: () => store.onBackground() }).catch(() => { /* не Android */ });
+    const onHide = () => { if (document.visibilityState === 'hidden') store.onBackground(); };
+    document.addEventListener('visibilitychange', onHide);
+    return () => document.removeEventListener('visibilitychange', onHide);
+  }, []);
+  useEffect(() => {
+    if (isNative()) return;
     const warn = (e: BeforeUnloadEvent) => { if (store.s && store.screen === 'game') { e.preventDefault(); } };
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);

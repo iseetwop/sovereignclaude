@@ -100,7 +100,9 @@ export function MapCanvas({ pickMode, highlight, onPick, initialFocus }: Props) 
     const cv = canvasRef.current!;
     const ro = new ResizeObserver(() => {
       const r = cv.getBoundingClientRect();
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      // На сенсорных устройствах чуть ниже чёткость — заметно плавнее прокрутка на телефонах среднего уровня
+      const coarse = window.matchMedia?.('(pointer: coarse)').matches;
+      const dpr = Math.min(coarse ? 1.75 : 2, window.devicePixelRatio || 1);
       // При изменении размера сохраняем точку карты в центре экрана
       const prev = size.current, c0 = cam.current;
       if (fitted.current && prev.w > 0 && (prev.w !== r.width || prev.h !== r.height)) {

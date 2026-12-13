@@ -55,7 +55,14 @@ npm run build
 
 При изменении баланса — прогон `npm run sim:bench -- <страна> <лет>` и сравнение с предыдущими показателями; результаты отражать в `docs/TESTING.md`. Изменения записывать в `CHANGELOG.md`, статусы механик — в `docs/MECHANICS.md`.
 
-## 6. Интерфейс
+## 6. Android
+
+- Android-оболочка — Capacitor (`capacitor.config.ts`, каталог `android/`). Нативный код — только в `src/ui/native.ts` и в `android/`; ядро и панели о платформе не знают.
+- После изменений веб-части APK пересобирается: `npm run android:apk` (Capacitor CLI требует Node.js 24+). Не коммитить `android/app/src/main/assets/public` и собранные APK.
+- Ключ `android/app/sovereign-debug.keystore` не менять: иначе обновление не встанет поверх и игроки потеряют сохранения. Для магазинов — отдельный секретный ключ вне репозитория.
+- Версию приложения (`versionCode`, `versionName` в `android/app/build.gradle`) повышать с каждой выдаваемой сборкой.
+
+## 7. Интерфейс
 
 - Минимальный размер касания 44 px на сенсорных экранах; отступы от вырезов экрана через `env(safe-area-inset-*)`; карта — `touch-action: none` и указательные события.
 - Тёмная тема «оперативного штаба»: шрифты Cormorant Garamond (заголовки) и Inter (текст) подключены локально, без внешних CDN.

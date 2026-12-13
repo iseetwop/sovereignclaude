@@ -48,7 +48,7 @@ export function MainMenu() {
             ))}
             <div className="divider" />
             <button className="btn" onClick={() => fileRef.current?.click()}>Загрузить из файла…</button>
-            <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) importSave(f).then(apply); e.target.value = ''; }} />
+            <input ref={fileRef} type="file" accept=".json,application/json,text/plain,application/octet-stream" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) importSave(f).then(apply); e.target.value = ''; }} />
             {msg.map((m, i) => <p key={i} className="neg small">{m}</p>)}
           </div>
         )}

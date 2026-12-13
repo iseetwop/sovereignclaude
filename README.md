@@ -69,6 +69,14 @@ npm run sim:bench -- DEU 3
 npm run map:build
 ```
 
+## Android (APK)
+
+Игра собирается в Android-приложение (Capacitor): установка APK на телефон, системная кнопка «Назад», пауза и автосохранение при сворачивании, экспорт сохранений через «Поделиться». Установка, обновление без потери сохранений и сборка — [`docs/ANDROID.md`](docs/ANDROID.md).
+
+```bash
+npm run android:apk
+```
+
 ## Управление
 
 | Действие | Мышь / клавиатура | Сенсорный экран |
@@ -104,4 +112,5 @@ TypeScript 5, React 18, Vite 5, Vitest; карта на Canvas 2D; данные 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — архитектура и форматы
 - [`docs/MECHANICS.md`](docs/MECHANICS.md) — реестр механик и их статус
 - [`docs/TESTING.md`](docs/TESTING.md) — тесты и их фактические результаты
+- [`docs/ANDROID.md`](docs/ANDROID.md) — Android-приложение: установка и сборка
 - [`CHANGELOG.md`](CHANGELOG.md), [`ROADMAP.md`](ROADMAP.md)
