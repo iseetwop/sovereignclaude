@@ -476,17 +476,19 @@ for (const [code, list] of byGeo) {
 // ---------- 7. запись ----------
 const quantized: any = topoClient.quantize(topo, 1e5);
 for (const g of quantized.objects.p.geometries) { delete g.properties; }
-const out = {
+const head = {
   version: 1,
   generated: 'scripts/build-map.ts',
   source: 'Natural Earth 1:50m (world-atlas 2.0.2), проекция Миллера',
   width: MAP_W,
   height: Math.round(project(0, LAT_MIN)[1]),
-  topology: quantized,
-  provinces,
 };
+// Игра текстовая (AGENTS.md, решение 10): в приложение входят только данные провинций.
+// Геометрия нужна инструментам разработки (scripts/prototype-sector.ts) и лежит отдельно.
 mkdirSync('public/data', { recursive: true });
-writeFileSync('public/data/world.json', JSON.stringify(out));
+mkdirSync('data', { recursive: true });
+writeFileSync('public/data/world.json', JSON.stringify({ ...head, provinces }));
+writeFileSync('data/world-topology.json', JSON.stringify({ ...head, topology: quantized }));
 const size = readFileSync('public/data/world.json').length;
 const landLinks = provinces.reduce((s, p) => s + p.nb.length, 0) / 2;
 const seaCount = provinces.reduce((s, p) => s + p.sea.length, 0) / 2;

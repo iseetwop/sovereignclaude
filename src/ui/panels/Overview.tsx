@@ -1,19 +1,13 @@
-import { store, useStore, type PanelId } from '../store';
+import { useState } from 'react';
+import { store, useStore } from '../store';
 import { Stat, LineChart, Factors, CertaintyTag } from '../components/widgets';
 import { money, people, pct, men, signedPct } from '../../core/format';
 import { gdpPerCapita, growthFactors } from '../../core/systems/economy';
-import { warsOf, sideOf } from '../../core/state';
+import { warsOf, sideOf, ownedProvs } from '../../core/state';
 import { menUnderArms } from '../../core/systems/military';
 import { formatDate, formatMonth } from '../../core/calendar';
 import { GOV_NAMES, REGIME_NAMES } from '../names';
-import { Icon } from '../components/Icon';
-import { moduleActive } from '../../core/modules';
-
-const SECTIONS: [PanelId, string, string, string?][] = [
-  ['economy', 'Экономика', 'economy'], ['treasury', 'Казна', 'treasury', 'treasury_credit'], ['politics', 'Политика', 'politics'], ['population', 'Население', 'population'],
-  ['laws', 'Законы', 'laws'], ['tech', 'Наука', 'tech'], ['projects', 'Проекты', 'projects'], ['cities', 'Торговля', 'cities', 'cities_trade'],
-  ['justice', 'Правосудие', 'justice', 'laws_justice'], ['world', 'Мир', 'world'], ['journal', 'Журнал', 'journal'], ['saves', 'Меню', 'saves'],
-];
+import { provinceNames } from '../../core/map/world';
 
 export function Overview() {
   const st = useStore();
@@ -61,31 +55,29 @@ export function Overview() {
         <h3>Стабильность</h3>
         <LineChart points={stats.map((p) => ({ x: p.d, y: p.stab }))} format={(v) => v.toFixed(0)} color="#6f98c8" labels={(d) => formatMonth(d, 'gregorian')} />
       </div>
-      <div className="card">
-        <h3>Поручения аппарату</h3>
-        <p className="small muted">Делегированные задачи исполняются по тем же правилам, что и ваши решения, и отражаются в журнале.</p>
-        <Toggle label="Автоматически покрывать дефицит займами на рынке" v={s.player.delegation.autoBorrow} on={(v) => store.act({ type: 'delegation', key: 'autoBorrow', value: v })} />
-        <Toggle label="Доверить аппарату налоги и бюджет" v={s.player.delegation.autoBudget} on={(v) => store.act({ type: 'delegation', key: 'autoBudget', value: v })} />
-        <Toggle label="Решать текущие события без остановки времени" v={s.player.delegation.autoDecisions} on={(v) => store.act({ type: 'delegation', key: 'autoDecisions', value: v })} />
-      </div>
-      <div className="card">
-        <h3>Разделы</h3>
-        <div className="stats">
-          {SECTIONS.filter(([, , , m]) => !m || moduleActive(s, m)).map(([id, label, icon]) => (
-            <button key={id} className="btn" style={{ justifyContent: 'flex-start' }} onClick={() => store.openPanel(id, true)}><Icon name={icon} size={16} />{label}</button>
-          ))}
-        </div>
-      </div>
+      <Capital />
       <div className="small dim">Следующие выборы: {c.nextElection ? formatDate(c.nextElection, 'gregorian') : 'не проводятся'}</div>
     </div>
   );
 }
 
-function Toggle({ label, v, on }: { label: string; v: boolean; on: (v: boolean) => void }) {
+/** Перенос столицы (раньше — с карты): дорого и временно снижает стабильность. */
+function Capital() {
+  const s = useStore().s!;
+  const c = s.countries[s.player.country];
+  const names = provinceNames(2026);
+  const own = ownedProvs(s, c.id).filter((p) => s.provinces[p].c === c.id).sort((a, b) => s.provinces[b].pop - s.provinces[a].pop);
+  const [p, setP] = useState<number>(c.capital);
   return (
-    <label className="module-toggle">
-      <input type="checkbox" checked={v} onChange={(e) => on(e.target.checked)} />
-      <span className="small">{label}</span>
-    </label>
+    <div className="card col">
+      <h3>Столица</h3>
+      <div className="small">Сейчас: {names[c.capital]}</div>
+      <label className="col small">Перенести в провинцию
+        <select value={p} onChange={(e) => setP(Number(e.target.value))}>
+          {own.map((x) => <option key={x} value={x}>{names[x]}</option>)}
+        </select>
+      </label>
+      <button className="btn" disabled={p === c.capital} onClick={() => { if (confirm(`Перенести столицу в ${names[p]}? Это дорого и временно снизит стабильность.`)) store.act({ type: 'capital', prov: p }); }}>Перенести столицу</button>
+    </div>
   );
 }

@@ -5,13 +5,14 @@ import { MainMenu } from './screens/MainMenu';
 import { NewGame } from './screens/NewGame';
 import { GameScreen } from './screens/GameScreen';
 import { initNative, isNative } from './native';
+import { activeEra } from '../core/content';
 
-/** Загрузка карты с индикатором прогресса. */
+/** Загрузка данных провинций эпохи с индикатором прогресса. */
 async function loadWorld() {
-  const url = new URL('data/world.json', document.baseURI).toString();
+  const url = new URL(activeEra().worldUrl, document.baseURI).toString();
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`Не удалось загрузить карту (${res.status})`);
-  const total = Number(res.headers.get('content-length')) || 1_600_000;
+  if (!res.ok) throw new Error(`Не удалось загрузить данные мира (${res.status})`);
+  const total = Number(res.headers.get('content-length')) || 530_000;
   const reader = res.body?.getReader();
   let text = '';
   if (reader) {
@@ -54,7 +55,7 @@ export function App() {
       <div className="screen-center">
         <div className="menu">
           <h1 className="logo">SOVEREIGN</h1>
-          <p className="tagline">Загрузка карты мира…</p>
+          <p className="tagline">Загрузка мира…</p>
           {st.loadError ? <p className="neg">{st.loadError}</p> : <div className="loading-bar"><i style={{ width: `${Math.round(st.loadProgress * 100)}%` }} /></div>}
         </div>
       </div>

@@ -57,7 +57,7 @@ export function Cities() {
           <thead><tr><th>Город</th><th className="r">Население</th><th>Узел</th></tr></thead>
           <tbody>
             {cities.map((x, i) => (
-              <tr key={i} className="click" onClick={() => { store.focus = { prov: x.prov, t: Date.now() }; store.selectProvince(x.prov); }}>
+              <tr key={i}>
                 <td>{x.name}{x.hist ? <div className="tiny dim">{x.hist.split('|').map((h) => h.split(':')[1]).filter((n) => n !== x.name).slice(-2).join(', ')}</div> : null}</td>
                 <td className="r">{people(x.pop)}</td>
                 <td className="small">{[x.capital ? 'столица' : '', x.port ? 'порт' : '', s.provinces[x.prov].b.port ? `терминалы ${s.provinces[x.prov].b.port}` : ''].filter(Boolean).join(', ') || '—'}</td>

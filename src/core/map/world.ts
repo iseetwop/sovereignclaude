@@ -12,7 +12,8 @@ export interface WorldData {
   version: number;
   width: number;
   height: number;
-  topology: any;
+  /** геометрия провинций — только для инструментов разработки (data/world-topology.json); в игру не входит */
+  topology?: any;
   provinces: StaticProvince[];
 }
 

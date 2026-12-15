@@ -53,7 +53,10 @@ export interface Snapshot {
   treasury: number; revenue: number; expense: number; gdp: number; growth: number; inflation: number; unemployment: number; debt: number;
   stability: number; legitimacy: number; pop: number; army: number; exhaustion: number;
   approvals: Record<string, number>;
+  /** счёт каждой войны в нашу пользу */
   wars: Record<string, number>;
+  /** наши потери в каждой войне с начала войны: убитые, раненые, пленные */
+  losses: Record<string, number>;
 }
 
 export function snapshot(s: GameState): Snapshot {
@@ -61,7 +64,12 @@ export function snapshot(s: GameState): Snapshot {
   let army = 0;
   for (const a of Object.values(s.armies)) if (a.owner === c.id) army += a.men;
   const wars: Record<string, number> = {};
-  for (const w of warsOf(s, c.id)) wars[w.id] = w.attackers.leader === c.id || w.attackers.members.includes(c.id) ? w.score : -w.score;
+  const losses: Record<string, number> = {};
+  for (const w of warsOf(s, c.id)) {
+    wars[w.id] = w.attackers.leader === c.id || w.attackers.members.includes(c.id) ? w.score : -w.score;
+    const k = w.casualties[c.id];
+    losses[w.id] = k ? k.killed + k.wounded + k.captured : 0;
+  }
   return {
     day: s.clock.day,
     treasury: c.eco.treasury, revenue: c.eco.revenue, expense: c.eco.expense, gdp: c.eco.gdp, growth: c.eco.growth,
@@ -69,13 +77,14 @@ export function snapshot(s: GameState): Snapshot {
     stability: c.stability, legitimacy: c.legitimacy, pop: c.demo.total, army, exhaustion: c.mil.exhaustion,
     approvals: Object.fromEntries(c.groups.map((g) => [g.id, g.approval])),
     wars,
+    losses,
   };
 }
 
 // ---------------------------------------------------------------------------
 // Ход
 
-export type StopKind = 'decision' | 'war' | 'important' | 'country_lost';
+export type StopKind = 'decision' | 'war' | 'important' | 'country_lost' | 'manual';
 export interface TurnStop { kind: StopKind; day: Day; text: string; decision?: string }
 export interface OrderChange { id: string; title: string; was: OrderStatus | null; now: OrderStatus; note: string | null }
 
@@ -145,6 +154,13 @@ export function runTurn(s: GameState, run: TurnRun, maxDays = Infinity): boolean
   }
   if (s.clock.day >= run.plan.target) run.done = true;
   return run.done;
+}
+
+/** Игрок прервал ход: изменения до текущего дня закреплены, остаток не считается. */
+export function interruptTurn(s: GameState, run: TurnRun) {
+  if (run.done) return;
+  run.stop = { kind: 'manual', day: s.clock.day, text: `Ход прерван ${formatDate(s.clock.day, s.clock.calendar)} по вашему распоряжению.` };
+  run.done = true;
 }
 
 const TURNS_KEPT = 24;

@@ -65,10 +65,7 @@ export function Military() {
             <span>Вооружение / выучка</span><span>{a.equip.toFixed(2)} / {pct(a.training, 0)}</span>
             <span>Боевой дух / снабжение</span><span>{pct(a.morale, 0)} / {pct(a.supply, 0)}</span>
           </div>
-          <div className="row wrap" style={{ marginTop: 6 }}>
-            <button className="btn sm" onClick={() => { store.selArmy = a.id; store.selProv = a.prov; store.focus = { prov: a.prov, t: Date.now() }; if (window.innerWidth <= 860) store.panel = null; store.bump(); }}>Показать</button>
-            <button className="btn sm" onClick={() => { store.selArmy = a.id; store.targeting = true; store.focus = { prov: a.prov, t: Date.now() }; if (window.innerWidth <= 860) store.panel = null; store.bump(); }}>Указать цель</button>
-          </div>
+          <ArmyOrders id={a.id} />
         </div>
       ))}
       <Wars />
@@ -121,6 +118,35 @@ function Wars() {
           </div>
         );
       })}
+    </div>
+  );
+}
+
+/** Приказы армии текстом: марш в провинцию по названию, остановка, разделение, объединение, роспуск. */
+function ArmyOrders({ id }: { id: string }) {
+  const s = useStore().s!;
+  const a = s.armies[id];
+  const [q, setQ] = useState('');
+  const names = provinceNames(2026);
+  if (!a) return null;
+  const here = Object.values(s.armies).filter((x) => x.prov === a.prov && x.owner === a.owner && x.id !== a.id);
+  const f = q.trim().toLowerCase();
+  const matches = f.length >= 2 ? names.map((n, i) => [n, i] as [string, number]).filter(([n, i]) => i !== a.prov && n.toLowerCase().includes(f)).slice(0, 8) : [];
+  return (
+    <div className="col" style={{ marginTop: 6 }}>
+      <input type="search" placeholder="Марш в провинцию: начните вводить название" value={q} onChange={(e) => setQ(e.target.value)} aria-label={`Цель марша: ${a.name}`} />
+      {matches.length > 0 && (
+        <div className="row wrap">
+          {matches.map(([n, i]) => <button key={i} className="btn sm" onClick={() => { if (store.act({ type: 'move', army: a.id, to: i }).ok) setQ(''); }}>{n}</button>)}
+        </div>
+      )}
+      {f.length >= 2 && !matches.length && <span className="tiny dim">Провинций с таким названием нет.</span>}
+      <div className="row wrap">
+        {a.path.length > 0 && <button className="btn sm" onClick={() => store.act({ type: 'army_stop', army: a.id })}>Остановить марш</button>}
+        <button className="btn sm" onClick={() => store.act({ type: 'split', army: a.id })}>Разделить</button>
+        {here.length > 0 && <button className="btn sm" onClick={() => store.act({ type: 'merge', armies: [a.id, ...here.map((x) => x.id)] })}>Объединить ({here.length + 1})</button>}
+        <button className="btn sm danger" onClick={() => { if (confirm(`Расформировать ${a.name}?`)) store.act({ type: 'disband', army: a.id }); }}>Распустить</button>
+      </div>
     </div>
   );
 }

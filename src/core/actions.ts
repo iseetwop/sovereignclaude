@@ -35,6 +35,7 @@ export type Action =
   | { type: 'recruit'; prov: ProvinceId; men: number }
   | { type: 'disband'; army: string }
   | { type: 'move'; army: string; to: ProvinceId }
+  | { type: 'army_stop'; army: string }
   | { type: 'merge'; armies: string[] }
   | { type: 'split'; army: string }
   | { type: 'mobilization'; level: number }
@@ -173,6 +174,14 @@ export function dispatch(s: GameState, a: Action, text?: string): ActionResult {
       if (!ar || ar.owner !== me) return fail('Армия не найдена.');
       if (!orderMove(s, ar, a.to)) return fail('Нет пути: туда нельзя пройти (нет права прохода, нет флота для переправы или путь отрезан противником).');
       return ok(`${ar.name}: марш на ${provinceNames(2026)[a.to]} (${ar.path.length} переход.)`);
+    }
+    case 'army_stop': {
+      const ar = s.armies[a.army];
+      if (!ar || ar.owner !== me) return fail('Армия не найдена.');
+      ar.path = [];
+      ar.move = 0;
+      if (ar.status === 'moving') ar.status = 'idle';
+      return ok(`${ar.name}: марш остановлен, войска на месте`);
     }
     case 'merge': {
       const r = mergeArmies(s, a.armies);

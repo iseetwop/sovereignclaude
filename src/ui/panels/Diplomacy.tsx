@@ -34,7 +34,7 @@ export function Diplomacy() {
             <thead><tr><th>Государство</th><th className="r">ВВП</th><th className="r">Мнение о нас</th></tr></thead>
             <tbody>
               {list.slice(0, 250).map(({ c, op, war }) => (
-                <tr key={c.id} className="click" onClick={() => { store.selectCountry(c.id); store.focus = { prov: c.capital, t: Date.now() }; }}>
+                <tr key={c.id} className="click" onClick={() => store.selectCountry(c.id)}>
                   <td><span className="row"><Swatch color={c.color} />{c.name}{war && <span className="chip red">война</span>}{treatyBetween(s, 'alliance', me, c.id) && <span className="chip green">союз</span>}{sanctions(s, me, c.id) && <span className="chip">санкции</span>}</span></td>
                   <td className="r">{money(seen(s, c.id, c.eco.gdp, 'gdp').v)}</td>
                   <td className={`r ${op > 25 ? 'pos' : op < -25 ? 'neg' : ''}`}>{Math.round(op)}</td>

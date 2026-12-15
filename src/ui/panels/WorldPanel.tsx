@@ -41,7 +41,7 @@ export function WorldPanel() {
           <tbody>{top.map((c) => {
             const g = seen(s, c.id, c.eco.gdp, 'gdp');
             return (
-              <tr key={c.id} className="click" onClick={() => { store.selectCountry(c.id); store.focus = { prov: c.capital, t: Date.now() }; }}>
+              <tr key={c.id} className="click" onClick={() => store.selectCountry(c.id)}>
                 <td><span className="row"><Swatch color={c.color} />{c.name}</span></td>
                 <td className="r">{g.c === 'fact' ? '' : '≈'}{money(g.v)}</td>
                 <td className={`r ${c.eco.growth < 0 ? 'neg' : ''}`}>{signedPct(c.eco.growth, 1)}</td>

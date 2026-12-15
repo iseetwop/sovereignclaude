@@ -21,7 +21,7 @@ export function Console() {
     if (r.command) {
       if (r.command.kind === 'help') answer = HELP_TEXT;
       else if (r.command.kind === 'save') { await saveGame(st.s, 'Сохранение'); answer = 'Игра сохранена.'; }
-      else if (r.command.kind === 'step') { store.stepOnce(); answer = 'Ход сделан.'; }
+      else if (r.command.kind === 'step') { store.nextTurn(); answer = 'Ход начат.'; }
       else if (r.command.kind === 'panel') { store.openPanel(r.command.panel as PanelId, true); answer = 'Открываю раздел.'; }
     } else {
       let actions = r.actions;

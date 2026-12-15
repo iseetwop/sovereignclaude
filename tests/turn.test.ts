@@ -136,6 +136,21 @@ describe('ход', () => {
     expect(r.warnings.some((w) => w.includes('версии 3'))).toBe(true);
   });
 
+  it('распоряжения дают видимые последствия в сводках ходов', () => {
+    const s = game('DEU', 21);
+    clearUrgent(s);
+    dispatch(s, { type: 'set_tax', kind: 'indirect', value: s.countries.DEU.eco.tax.indirect + 0.02 });
+    dispatch(s, { type: 'propose', kind: 'trade', to: 'BRA' });
+    dispatch(s, { type: 'research', tech: 'drones' });
+    const recs = [];
+    for (let i = 0; i < 2; i++) { clearUrgent(s); recs.push(advanceTurn(s)); }
+    const consequences =
+      recs.reduce((n, r) => n + r.orders.length, 0) +
+      recs.filter((r) => r.after.revenue !== r.before.revenue).length +
+      (s.countries.DEU.tech.programs.some((p) => p.tech === 'drones' && p.progress > 0) ? 1 : 0);
+    expect(consequences).toBeGreaterThanOrEqual(3);
+  });
+
   it('формат даты в плане хода', () => {
     const s = game('DEU', 19);
     expect(formatDate(planTurn(s).target, 'gregorian')).toBe('1 февраля 2026 г.');

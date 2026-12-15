@@ -18,7 +18,7 @@ export function Projects() {
   const types = PROJECT_TYPES.filter((t) => !t.module || moduleActive(s, t.module));
   const [type, setType] = useState(types[0].id);
   const own = ownedProvs(s, c.id).filter((p) => s.provinces[p].c === c.id).sort((a, b) => s.provinces[b].pop - s.provinces[a].pop);
-  const [prov, setProv] = useState<number>(st.selProv !== null && s.provinces[st.selProv].o === c.id ? st.selProv : c.capital);
+  const [prov, setProv] = useState<number>(c.capital);
   const t = PROJECT_TYPE[type];
   const target = t.scope === 'country' ? null : prov;
   const err = canStartProject(s, c, type, target);

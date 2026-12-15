@@ -1,15 +1,14 @@
 import { useMemo, useState, useEffect } from 'react';
 import { store, useStore } from '../store';
 import { newGame, playableCountries } from '../../core/scenario';
+import { activeEra, geoByCode } from '../../core/content';
 import { allModules, checkModuleSet } from '../../core/modules';
-import { MapCanvas } from '../map/MapCanvas';
 import { Swatch, Stat } from '../components/widgets';
 import { money, people, pct, men } from '../../core/format';
 import { gdpPerCapita } from '../../core/systems/economy';
 import { warsOf, MODE_NAMES, MODE_DESC } from '../../core/state';
 import { GOV_NAMES, REGIME_NAMES } from '../names';
 import type { Mode } from '../../core/types';
-import { geoByCode } from '../../core/content';
 import { menUnderArms } from '../../core/systems/military';
 
 const FEATURED = ['USA', 'CHN', 'RUS', 'IND', 'DEU', 'GBR', 'FRA', 'JPN', 'BRA', 'TUR', 'UKR', 'IRN', 'SAU', 'POL', 'KAZ', 'ISR', 'EGY', 'NGA', 'IDN', 'MEX'];
@@ -21,10 +20,11 @@ export function NewGame() {
   const [mode, setMode] = useState<Mode>('realistic');
   const [mods, setMods] = useState<string[]>(allModules().map((m) => m.id));
   const [busy, setBusy] = useState(false);
+  const era = activeEra();
 
-  // Предварительный мир для карты и справки
+  // Предварительный мир для справки о странах
   const preview = useMemo(() => newGame({ country: 'RUS', mode: 'realistic', seed: 1, modules: [] }), []);
-  useEffect(() => { store.s = preview; store.selCountry = null; store.bump(); return () => { if (store.s === preview) store.s = null; }; }, [preview]);
+  useEffect(() => { store.s = preview; store.bump(); return () => { if (store.s === preview) store.s = null; }; }, [preview]);
 
   const list = useMemo(() => {
     const all = playableCountries().map((g) => preview.countries[g.code]).filter(Boolean);
@@ -37,11 +37,9 @@ export function NewGame() {
 
   const start = () => {
     setBusy(true);
-    setTimeout(() => {
-      store.start({ country: sel, mode, modules: mods });
-      setBusy(false);
-    }, 30);
+    setTimeout(() => { store.start({ country: sel, mode, modules: mods }); setBusy(false); }, 30);
   };
+  const pick = (id: string) => { setSel(id); document.getElementById('ng-details')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
   const situation = (id: string) => {
     const x = preview.countries[id];
@@ -52,34 +50,33 @@ export function NewGame() {
     if (x.stability < 45) notes.push('нестабильность');
     return notes;
   };
+  const row = (id: string) => {
+    const x = preview.countries[id];
+    return (
+      <button key={id} className="country-item" aria-pressed={sel === id} onClick={() => pick(id)}>
+        <Swatch color={x.color} /><span className="grow">{x.name}</span>
+        {warsOf(preview, id).length > 0 && <span className="chip red">война</span>}
+        <span className="small dim num">{money(x.eco.gdp)}</span>
+      </button>
+    );
+  };
 
   return (
     <div className="newgame">
-      <aside className="side">
+      <section className="ng-list">
         <header>
           <div className="row between"><h2>Выбор государства</h2><button className="btn sm" onClick={() => { store.s = null; store.setScreen('menu'); }}>Назад</button></div>
+          <div className="small muted">Эпоха: {era.title} · старт 1 января {era.startYear} г.</div>
           <input type="search" placeholder="Поиск страны" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: '100%', marginTop: 8 }} aria-label="Поиск страны" />
         </header>
         <div className="scroll">
           {!q && <div className="small dim" style={{ margin: '4px 0 6px' }}>Ключевые державы</div>}
-          {!q && FEATURED.filter((id) => preview.countries[id]).map((id) => (
-            <button key={id} className="country-item" aria-pressed={sel === id} onClick={() => { setSel(id); store.focus = { prov: preview.countries[id].capital, t: Date.now() }; store.bump(); }}>
-              <Swatch color={preview.countries[id].color} /><span className="grow">{preview.countries[id].name}</span><span className="small dim num">{money(preview.countries[id].eco.gdp)}</span>
-            </button>
-          ))}
+          {!q && FEATURED.filter((id) => preview.countries[id]).map(row)}
           {!q && <div className="small dim" style={{ margin: '10px 0 6px' }}>Все государства ({list.length})</div>}
-          {list.map((x) => (
-            <button key={x.id} className="country-item" aria-pressed={sel === x.id} onClick={() => { setSel(x.id); store.focus = { prov: x.capital, t: Date.now() }; store.bump(); }}>
-              <Swatch color={x.color} /><span className="grow">{x.name}</span><span className="small dim num">{money(x.eco.gdp)}</span>
-            </button>
-          ))}
+          {list.map((x) => row(x.id))}
         </div>
-      </aside>
-      <div className="map-wrap">
-        <MapCanvas pickMode highlight={sel} initialFocus={preview.countries[sel]?.capital ?? null} onPick={(p) => { const o = preview.provinces[p].o; if (o && preview.countries[o]) setSel(o); }} />
-        <div className="map-hint">Нажмите на страну на карте, чтобы выбрать её</div>
-      </div>
-      <aside className="side right">
+      </section>
+      <section className="ng-details" id="ng-details">
         <header>
           <div className="row"><Swatch color={c.color} /><h2 className="grow">{c.name}</h2></div>
           <div className="small muted">{GOV_NAMES[c.gov]} · {REGIME_NAMES[c.regime]}</div>
@@ -121,7 +118,7 @@ export function NewGame() {
             {busy ? 'Подготовка мира…' : `Возглавить: ${c.name}`}
           </button>
         </div>
-      </aside>
+      </section>
     </div>
   );
 }
