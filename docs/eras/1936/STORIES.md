@@ -8,6 +8,8 @@
 
 К выпуску: **26 цепочек** и **120 одиночных событий** эпохи.
 
+**Тексты.** Расписанные по стадиям цепочки, каталог событий, библия стиля и справочник прессы — [`narrative/`](narrative/). Готово: цепочки [1](narrative/chains/01-government-crisis.md), [5](narrative/chains/05-general-strike.md), [6](narrative/chains/06-purges.md), [14](narrative/chains/14-national-movement.md), [19](narrative/chains/19-league-sanctions.md); 30 событий из 120 ([`narrative/EVENTS.md`](narrative/EVENTS.md)).
+
 ---
 
 ## Внутренняя политика

@@ -115,5 +115,5 @@ TypeScript 5, React 18, Vite 5, Vitest; карта на Canvas 2D; данные 
 - [`docs/MECHANICS.md`](docs/MECHANICS.md) — реестр механик и их статус
 - [`docs/TESTING.md`](docs/TESTING.md) — тесты и их фактические результаты
 - [`docs/ANDROID.md`](docs/ANDROID.md) — Android-приложение: установка и сборка
-- [`docs/DESIGN.md`](docs/DESIGN.md) — дизайн текстовой версии; [`docs/design/`](docs/design/) — фокусы и сюжеты; [`docs/mockups/`](docs/mockups/) — макеты экранов
+- [`docs/DESIGN.md`](docs/DESIGN.md) — дизайн текстовой версии; [`docs/eras/1936/`](docs/eras/1936/) — содержание эпохи 1936 (мир, фокусы, сюжеты, тексты); [`docs/eras/2026/`](docs/eras/2026/) — отложенные заготовки эпохи 2026; [`docs/mockups/`](docs/mockups/) — макеты экранов
 - [`CHANGELOG.md`](CHANGELOG.md), [`ROADMAP.md`](ROADMAP.md)
