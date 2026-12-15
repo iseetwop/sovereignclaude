@@ -5,8 +5,8 @@
 import type { Country, CountryId, GameState, NewsItem, NewsRubric, ProvinceId, Relation, Certainty, War, Treaty, TreatyType } from './types';
 import { fromJDN } from './calendar';
 
-export const ENGINE_VERSION = '2.0.0-alpha.2';
-export const SAVE_VERSION = 3;
+export const ENGINE_VERSION = '2.0.0-alpha.3';
+export const SAVE_VERSION = 4;
 
 export function nextId(s: GameState, prefix: string): string {
   s.seq += 1;
@@ -20,7 +20,7 @@ export const month = (s: GameState): number => fromJDN(s.clock.day, s.clock.cale
 export const isPlayer = (s: GameState, id: CountryId | null | undefined) => !!id && s.player.country === id;
 
 // ---------- Индексы владений (кэшируются по версии карты) ----------
-interface Index { rev: number; owned: Map<CountryId, ProvinceId[]>; ctrl: Map<CountryId, ProvinceId[]> }
+interface Index { rev: number; owned: Map<CountryId, ProvinceId[]>; ctrl: Map<CountryId, ProvinceId[]>; home: Map<CountryId, ProvinceId[]>; colonies: Map<CountryId, ProvinceId[]> }
 const indexCache = new WeakMap<GameState, Index>();
 
 export function provIndex(s: GameState): Index {
@@ -28,16 +28,23 @@ export function provIndex(s: GameState): Index {
   if (cached && cached.rev === s.mapRev) return cached;
   const owned = new Map<CountryId, ProvinceId[]>();
   const ctrl = new Map<CountryId, ProvinceId[]>();
+  const home = new Map<CountryId, ProvinceId[]>();
+  const colonies = new Map<CountryId, ProvinceId[]>();
+  const push = (m: Map<CountryId, ProvinceId[]>, k: CountryId, i: ProvinceId) => { let a = m.get(k); if (!a) m.set(k, (a = [])); a.push(i); };
   s.provinces.forEach((p, i) => {
-    if (p.o) { let a = owned.get(p.o); if (!a) owned.set(p.o, (a = [])); a.push(i); }
-    if (p.c) { let a = ctrl.get(p.c); if (!a) ctrl.set(p.c, (a = [])); a.push(i); }
+    if (p.o) { push(owned, p.o, i); push(p.colony ? colonies : home, p.o, i); }
+    if (p.c) push(ctrl, p.c, i);
   });
-  const idx = { rev: s.mapRev, owned, ctrl };
+  const idx = { rev: s.mapRev, owned, ctrl, home, colonies };
   indexCache.set(s, idx);
   return idx;
 }
 export const ownedProvs = (s: GameState, id: CountryId) => provIndex(s).owned.get(id) ?? [];
 export const ctrlProvs = (s: GameState, id: CountryId) => provIndex(s).ctrl.get(id) ?? [];
+/** Провинции метрополии (без колоний): по ним считаются население, общество и экономика страны. */
+export const homeProvs = (s: GameState, id: CountryId) => provIndex(s).home.get(id) ?? [];
+/** Колонии, протектораты и подмандатные территории государства. */
+export const colonyProvs = (s: GameState, id: CountryId) => provIndex(s).colonies.get(id) ?? [];
 
 /** Смена контроля/владения провинции с инвалидацией индексов. */
 export function setControl(s: GameState, p: ProvinceId, controller: CountryId | null) {

@@ -15,7 +15,7 @@ export function Military() {
   const st = useStore();
   const s = st.s!;
   const c = s.countries[s.player.country];
-  const names = provinceNames(2026);
+  const names = provinceNames();
   const armies = armiesOf(s, c.id);
   const fund = c.mil.upkeep > 0 ? (c.eco.budget.military * c.eco.gdp) / c.mil.upkeep : 2;
   const own = ownedProvs(s, c.id).filter((p) => s.provinces[p].c === c.id).sort((a, b) => s.provinces[b].pop - s.provinces[a].pop);
@@ -127,7 +127,7 @@ function ArmyOrders({ id }: { id: string }) {
   const s = useStore().s!;
   const a = s.armies[id];
   const [q, setQ] = useState('');
-  const names = provinceNames(2026);
+  const names = provinceNames();
   if (!a) return null;
   const here = Object.values(s.armies).filter((x) => x.prov === a.prov && x.owner === a.owner && x.id !== a.id);
   const f = q.trim().toLowerCase();

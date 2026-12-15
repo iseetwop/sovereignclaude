@@ -2,27 +2,8 @@
  * Группы интересов мира 2026 г. Группа — это не партия, а слой общества с общими интересами.
  * Отношение группы к политике складывается из объяснимых факторов (см. core/systems/politics.ts).
  */
-import type { BudgetLine } from '../../../core/types';
-
-export type GroupId = 'business' | 'workers' | 'specialists' | 'pensioners' | 'youth' | 'rural' | 'security' | 'clergy' | 'officials';
-
-export interface GroupDef {
-  id: GroupId;
-  name: string;
-  desc: string;
-  /** чувствительность к статьям бюджета: +1 — сильно хотят больше, −1 — хотят меньше */
-  budget: Partial<Record<BudgetLine, number>>;
-  /** чувствительность к налогам (положительная — против повышения) */
-  tax: { direct: number; indirect: number; tariff: number };
-  /** чувствительность к росту, инфляции, безработице */
-  growth: number;
-  inflation: number;
-  unemployment: number;
-  /** отношение к войне: >0 — поддерживают (при успехах), <0 — против */
-  war: number;
-  /** отношение к репрессиям и цензуре */
-  freedom: number;
-}
+import type { GroupId, GroupDef } from '../types';
+export type { GroupId, GroupDef } from '../types';
 
 export const GROUPS: Record<GroupId, GroupDef> = {
   business: {

@@ -144,7 +144,7 @@ export function dispatch(s: GameState, a: Action, text?: string): ActionResult {
     case 'project': {
       const t = PROJECT_TYPE[a.project];
       if (!t) return fail('Нет такого проекта.');
-      const o = addOrder(s, 'project', `${t.name}${a.prov !== null ? ` — ${provinceNames(2026)[a.prov]}` : ''}`, `Смета ≈ ${money(projectCost(s, a.project, a.prov, c))}, срок ≈ ${t.months} мес. при полной загрузке аппарата`, 'received', text);
+      const o = addOrder(s, 'project', `${t.name}${a.prov !== null ? ` — ${provinceNames()[a.prov]}` : ''}`, `Смета ≈ ${money(projectCost(s, a.project, a.prov, c))}, срок ≈ ${t.months} мес. при полной загрузке аппарата`, 'received', text);
       const p = startProject(s, c, a.project, a.prov, o.id);
       if (typeof p === 'string') { o.status = 'failed'; o.consequences.push({ day: s.clock.day, text: p }); return fail(p); }
       o.status = 'executing';
@@ -159,7 +159,7 @@ export function dispatch(s: GameState, a: Action, text?: string): ActionResult {
     case 'recruit': {
       const r = recruit(s, c, a.prov, a.men);
       if (typeof r === 'string') return fail(r);
-      const o = addOrder(s, 'recruit', `Набор: ${r.name}`, `${fmtMen(r.men)} чел. в провинции ${provinceNames(2026)[a.prov]}; обучение ≈ 4–6 мес.`, 'executing', text);
+      const o = addOrder(s, 'recruit', `Набор: ${r.name}`, `${fmtMen(r.men)} чел. в провинции ${provinceNames()[a.prov]}; обучение ≈ 4–6 мес.`, 'executing', text);
       return ok(`Сформирована ${r.name}: ${fmtMen(r.men)} чел., идёт обучение`, o.id);
     }
     case 'disband': {
@@ -173,7 +173,7 @@ export function dispatch(s: GameState, a: Action, text?: string): ActionResult {
       const ar = s.armies[a.army];
       if (!ar || ar.owner !== me) return fail('Армия не найдена.');
       if (!orderMove(s, ar, a.to)) return fail('Нет пути: туда нельзя пройти (нет права прохода, нет флота для переправы или путь отрезан противником).');
-      return ok(`${ar.name}: марш на ${provinceNames(2026)[a.to]} (${ar.path.length} переход.)`);
+      return ok(`${ar.name}: марш на ${provinceNames()[a.to]} (${ar.path.length} переход.)`);
     }
     case 'army_stop': {
       const ar = s.armies[a.army];
@@ -303,7 +303,7 @@ export function dispatch(s: GameState, a: Action, text?: string): ActionResult {
       c.eco.treasury -= cost;
       c.eco.acc.exp.admin = (c.eco.acc.exp.admin ?? 0) + cost;
       c.flags.stabShock = (c.flags.stabShock ?? 0) - 4;
-      const o = addOrder(s, 'capital', 'Перенос столицы', `${provinceNames(2026)[a.prov]}; затраты ${money(cost)}`, 'done', text);
+      const o = addOrder(s, 'capital', 'Перенос столицы', `${provinceNames()[a.prov]}; затраты ${money(cost)}`, 'done', text);
       return ok('Столица перенесена', o.id);
     }
     case 'intent': {

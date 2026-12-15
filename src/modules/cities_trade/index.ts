@@ -8,7 +8,7 @@ import type { Country, CountryId, GameState, ProvinceId } from '../../core/types
 import type { ModuleDef, ActionResult } from '../../core/modules';
 import type { MacroRegion } from '../../core/content';
 import { getWorld, prov, provinceNames, mainCity } from '../../core/map/world';
-import { CITIES, cityNameAt } from '../../core/content';
+import { CITIES, cityNameAt, START_YEAR } from '../../core/content';
 import { opennessEff } from '../../core/systems/economy';
 import { addOpinion, news, isPlayer, living, ownedProvs, atWar, nextId, chronicle, clamp } from '../../core/state';
 import { addOrder } from '../../core/actions';
@@ -111,9 +111,9 @@ export function citiesOf(s: GameState, c: Country): CityNode[] {
   for (const p of ownedProvs(s, c.id)) {
     for (const ci of prov(p).cities) {
       const row = CITIES[ci];
-      const name = cityNameAt(row, 2026);
+      const name = cityNameAt(row, START_YEAR);
       if (!name) continue;
-      out.push({ name, prov: p, pop: row[4] * 1000, port: !!prov(p).coast, capital: p === c.capital && mainCity(p, 2026)?.idx === ci, hist: row[6] ?? null });
+      out.push({ name, prov: p, pop: row[4] * 1000, port: !!prov(p).coast, capital: p === c.capital && mainCity(p, START_YEAR)?.idx === ci, hist: row[6] ?? null });
     }
   }
   return out.sort((a, b) => b.pop - a.pop);

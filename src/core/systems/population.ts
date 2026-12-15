@@ -5,7 +5,9 @@
 import type { Country, GameState } from '../types';
 import { MODERN_DEMOGRAPHY } from '../content';
 import { geoByCode } from '../content';
-import { clamp, ownedProvs, warsOf } from '../state';
+import { clamp, homeProvs, colonyProvs, warsOf } from '../state';
+import { WORLD } from '../content';
+import { prov } from '../map/world';
 import { lawSum, techSum, gdpPerCapita, type Factor } from './economy';
 
 export function birthFactors(s: GameState, c: Country): Factor[] {
@@ -28,12 +30,34 @@ export function deathRates(c: Country): { d0: number; d1: number; d2: number } {
   const hunger = food < 0.9 ? (0.9 - food) * 0.05 : 0;
   return {
     d0: d.d0 * (1.6 - h * 0.6) + hunger,
-    d1: 0.0025 * (1.8 - h) + hunger * 0.5,
-    d2: 0.045 * (1.35 - h * 0.4) + hunger,
+    d1: (d.d1 ?? 0.0025) * (1.8 - h) + hunger * 0.5,
+    d2: (d.d2 ?? 0.045) * (1.35 - h * 0.4) + hunger,
   };
 }
 
+/** Уровень здоровья, к которому ведут доход, расходы на медицину, законы и наука (без поправки на страну). */
+function healthBase(c: Country): number {
+  const pc = gdpPerCapita(c);
+  return 0.35 + Math.log10(Math.max(500, pc) / 500) * 0.2 + (c.eco.budget.health - 0.04) * 4 + lawSum(c, 'health') * 10 + techSum(c, 'health');
+}
+function literacyBase(c: Country): number {
+  const pc = gdpPerCapita(c);
+  return 0.4 + Math.log10(Math.max(500, pc) / 500) * 0.2 + (c.eco.budget.education - 0.04) * 3 + lawSum(c, 'literacy') * 20;
+}
+/**
+ * Стартовое равновесие: здоровье и грамотность на дату старта — факт или оценка эпохи, поэтому
+ * разница с расчётной целью запоминается как устойчивая особенность страны. Дальше их меняют
+ * только доход, бюджет, законы и наука — мир не «съезжает» к значениям другой эпохи без причин.
+ */
+export function initDemography(c: Country) {
+  c.flags.hBias = c.demo.health - healthBase(c);
+  c.flags.lBias = c.demo.literacy - literacyBase(c);
+}
+
 export function monthlyPopulation(s: GameState, c: Country) {
+  // Колонии: население растёт по демографии своего края и в население метрополии не входит
+  const colGrowth = WORLD.colonyGrowth as Record<string, number | undefined>;
+  for (const id of colonyProvs(s, c.id)) s.provinces[id].pop *= 1 + (colGrowth[prov(id).mr] ?? 0.01) / 12;
   const d = c.demo;
   const total = d.total;
   if (total <= 0) return;
@@ -62,13 +86,13 @@ export function monthlyPopulation(s: GameState, c: Country) {
   const nt = Math.max(1, m0 + m1 + m2);
   d.c0 = m0 / nt; d.c1 = m1 / nt; d.c2 = m2 / nt;
   const ratio = nt / total;
-  for (const id of ownedProvs(s, c.id)) s.provinces[id].pop *= ratio;
+  for (const id of homeProvs(s, c.id)) s.provinces[id].pop *= ratio;
   d.total = nt;
   // Здоровье, образованность, урбанизация
-  const hTarget = clamp(0.35 + Math.log10(Math.max(500, pc) / 500) * 0.2 + (c.eco.budget.health - 0.04) * 4 + lawSum(c, 'health') * 10 + techSum(c, 'health') + (c.flags.epidemic ? -0.1 : 0), 0.2, 0.98);
-  d.health = clamp(d.health + (hTarget - d.health) / 60, 0.1, 0.99);
-  const lTarget = clamp(0.4 + Math.log10(Math.max(500, pc) / 500) * 0.2 + (c.eco.budget.education - 0.04) * 3 + lawSum(c, 'literacy') * 20, 0.2, 0.995);
-  d.literacy = clamp(d.literacy + (lTarget - d.literacy) / 120, 0.1, 0.995);
+  const hTarget = clamp(healthBase(c) + (c.flags.hBias ?? 0) + (c.flags.epidemic ? -0.1 : 0), 0.1, 0.98);
+  d.health = clamp(d.health + (hTarget - d.health) / 60, 0.05, 0.99);
+  const lTarget = clamp(literacyBase(c) + (c.flags.lBias ?? 0), 0.03, 0.995);
+  d.literacy = clamp(d.literacy + (lTarget - d.literacy) / 120, 0.02, 0.995);
   d.urban = clamp(d.urban + 0.003 / 12 * (1 - d.urban) * 2, 0, 0.99);
   // Продовольствие возвращается к норме, если нет засухи; технологии добавляют запас
   const foodTarget = 1 + techSum(c, 'food') + (c.flags.drought ? -0.15 : 0);
@@ -98,7 +122,7 @@ export function applyLosses(s: GameState, c: Country, prov: number, killed: numb
   c.demo.total = nt;
   // Остальные потери распределены по стране
   const rest = killed * 0.7;
-  const owned = ownedProvs(s, c.id);
+  const owned = homeProvs(s, c.id);
   const sumPop = owned.reduce((a, i) => a + s.provinces[i].pop, 0) || 1;
   for (const i of owned) s.provinces[i].pop = Math.max(0, s.provinces[i].pop - (rest * s.provinces[i].pop) / sumPop);
 }

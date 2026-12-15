@@ -335,7 +335,7 @@ export function recordCasualties(s: GameState, owner: CountryId, enemy: CountryI
 }
 
 function endBattle(s: GameState, p: ProvinceId, winners: Army[], losers: Army[]) {
-  const name = provinceNames(2026)[p];
+  const name = provinceNames()[p];
   const wOwner = winners[0].owner, lOwner = losers[0].owner;
   const war = warBetween(s, wOwner, lOwner);
   if (war) {
@@ -395,7 +395,7 @@ function siegeDay(s: GameState, p: ProvinceId, att: Army[]) {
   ps.dmg = Math.min(0.8, ps.dmg + 0.12);
   ps.fort = Math.max(0, ps.fort - 1);
   for (const a of att) { a.siege = 0; a.status = 'idle'; }
-  const name = provinceNames(2026)[p];
+  const name = provinceNames()[p];
   const pl = s.player.country;
   const involves = prevCtrl === pl || winner === pl || owner === pl;
   const wc = s.countries[winner]?.name ?? winner;

@@ -10,6 +10,7 @@ import { TECHS } from './content';
 import { PROJECT_TYPES } from './content';
 import { provinceNames } from './map/world';
 import { living, warsOf, sideOf } from './state';
+import { fromShown } from './format';
 
 export type Command = { kind: 'panel'; panel: string } | { kind: 'help' } | { kind: 'save' } | { kind: 'step' };
 export interface ParseResult { actions: Action[]; command: Command | null; notes: string[] }
@@ -42,7 +43,7 @@ export function findCountry(s: GameState, text: string): string | null {
 }
 
 export function findProvince(s: GameState, text: string): number | null {
-  const names = provinceNames(2026);
+  const names = provinceNames();
   const t = norm(text);
   let best: number | null = null, bestLen = 0;
   names.forEach((n, i) => {
@@ -65,6 +66,8 @@ const num = (t: string): number | null => {
   if (unit === 'млн') v /= 1000;
   return v;
 };
+/** Сумма денег из текста: игрок пишет в единице эпохи, ядро считает в расчётной. */
+const amount = (t: string): number | null => { const v = num(t); return v === null ? null : fromShown(v); };
 const percent = (t: string): number | null => {
   const m = t.match(/(\d+(?:[.,]\d+)?)\s*(%|процент)/);
   return m ? parseFloat(m[1].replace(',', '.')) / 100 : null;
@@ -136,12 +139,12 @@ export function parseOrder(s: GameState, input: string): ParseResult {
   }
   // Долг
   if (/(занять|заём|займ|облигац|кредит на рынке)/.test(t) && !/погас/.test(t)) {
-    const v = num(t);
+    const v = amount(t);
     if (v) { res.actions.push({ type: 'borrow', amount: v }); return res; }
   }
-  if (/погас/.test(t)) { const v = num(t); if (v) { res.actions.push({ type: 'repay', amount: v }); return res; } }
+  if (/погас/.test(t)) { const v = amount(t); if (v) { res.actions.push({ type: 'repay', amount: v }); return res; } }
   if (/(эмисс|напечат|печатн)/.test(t)) {
-    const v = /(прекрат|останов|отмен)/.test(t) ? 0 : num(t);
+    const v = /(прекрат|останов|отмен)/.test(t) ? 0 : amount(t);
     if (v !== null) { res.actions.push({ type: 'set_printing', value: v }); return res; }
   }
   // Война и мир
@@ -187,7 +190,7 @@ export function parseOrder(s: GameState, input: string): ParseResult {
   }
   if (/(помощ|субсиди)/.test(t) && /(выдел|предостав|оказ|отправ)/.test(t)) {
     const c = findCountry(s, t);
-    const v = num(t);
+    const v = amount(t);
     if (c && v) { res.actions.push({ type: 'aid', to: c, amount: v, oneOff: !/(ежегод|в год)/.test(t), years: 5 }); return res; }
   }
   // Армия

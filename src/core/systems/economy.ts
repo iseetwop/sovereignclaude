@@ -11,7 +11,7 @@ import {
 import { lawOption } from '../content';
 import { TECH } from '../content';
 import { PROJECT_TYPE } from '../content';
-import { clamp, ctrlProvs, ownedProvs, warsOf, treatiesOf, isPlayer, news, nextId, sum } from '../state';
+import { clamp, ctrlProvs, ownedProvs, colonyProvs, warsOf, treatiesOf, isPlayer, news, nextId, sum } from '../state';
 import { formatMonth, ymdArray, toJDN } from '../calendar';
 import { money, pct } from '../format';
 import { moduleHook } from '../modules';
@@ -26,11 +26,12 @@ export const BUDGET_NAMES: Record<BudgetLine, string> = {
 };
 export const REV_NAMES: Record<string, string> = {
   direct: 'Прямые налоги', indirect: 'Косвенные налоги', tariff: 'Пошлины', other: 'Ренты и прочие доходы', aid: 'Субсидии от других стран',
-  emission: 'Эмиссия', transit: 'Транзитные сборы', reserves: 'Продажа резервов', misc: 'Прочее',
+  emission: 'Эмиссия', transit: 'Транзитные сборы', reserves: 'Продажа резервов', colonies: 'Доходы от колоний', misc: 'Прочее',
 };
 export const EXP_NAMES: Record<string, string> = {
   ...BUDGET_NAMES, interest: 'Проценты по долгу', aid: 'Субсидии другим странам', projects: 'Государственные проекты',
-  recruit: 'Набор и снаряжение войск', relief: 'Чрезвычайные расходы', diplomacy: 'Дипломатия', reserves: 'Покупка резервов', misc: 'Прочее',
+  recruit: 'Набор и снаряжение войск', relief: 'Чрезвычайные расходы', diplomacy: 'Дипломатия', reserves: 'Покупка резервов',
+  colonial: 'Колониальное управление и гарнизоны', misc: 'Прочее',
 };
 
 export interface Factor { label: string; value: number }
@@ -41,14 +42,37 @@ export function provinceOutput(s: GameState, id: ProvinceId): number {
   return ((p.pop * p.pc) / 1e9) * (1 - p.dmg);
 }
 
-/** ВВП страны: выпуск подконтрольных провинций; с оккупированных чужих — половина (реквизиции, разруха). */
+/**
+ * ВВП страны: выпуск подконтрольных провинций метрополии; с оккупированных чужих — половина
+ * (реквизиции, разруха). Колонии в ВВП метрополии не входят: у них своё хозяйство (`colonyGdp`).
+ */
 export function countryGdp(s: GameState, c: Country): number {
   let g = 0;
   for (const id of ctrlProvs(s, c.id)) {
+    const p = s.provinces[id];
+    if (p.o === c.id && p.colony) continue;
     const out = provinceOutput(s, id);
-    g += s.provinces[id].o === c.id ? out : out * 0.5;
+    g += p.o === c.id ? out : out * 0.5;
   }
   return g;
+}
+
+/** Выпуск собственных колоний под нашим контролем. */
+export function colonyGdp(s: GameState, c: Country): number {
+  let g = 0;
+  for (const id of colonyProvs(s, c.id)) if (s.provinces[id].c === c.id) g += provinceOutput(s, id);
+  return g;
+}
+
+/**
+ * Колонии: доход метрополии (налоги колониальных администраций, «домашние расходы», концессии) и
+ * расходы на колониальное управление и гарнизоны. Доли — оценка по британской Индии 1930-х годов
+ * (переводы в метрополию около 1% выпуска колонии); законы об управлении колониями их меняют.
+ */
+export function colonyFlows(s: GameState, c: Country): { rev: number; exp: number; gdp: number } {
+  const gdp = colonyGdp(s, c);
+  if (gdp <= 0) return { rev: 0, exp: 0, gdp: 0 };
+  return { rev: gdp * 0.012 * Math.max(0, 1 + lawSum(c, 'colonyRevenue')), exp: gdp * 0.004, gdp };
 }
 
 export const gdpPerCapita = (c: Country) => (c.eco.gdp * 1e9) / Math.max(1, c.demo.total);
@@ -130,6 +154,8 @@ export function annualFlows(s: GameState, c: Country): { rev: Record<string, num
     else if (t.parties[1] === c.id) rev.aid += amt;
   }
   exp.projects = projectSpendMonthly(s, c) * 12;
+  const col = colonyFlows(s, c);
+  if (col.gdp > 0) { rev.colonies = col.rev; exp.colonial = col.exp; }
   const extra = moduleHook(s, 'annualFlows', c) as { rev?: Record<string, number>; exp?: Record<string, number> }[];
   for (const x of extra) {
     for (const [k, v] of Object.entries(x.rev ?? {})) rev[k] = (rev[k] ?? 0) + v;
@@ -280,6 +306,7 @@ export function initEconomy(s: GameState, c: Country) {
   const o = OTHER_REVENUE[c.id];
   // Малые островные государства живут на гранты и сборы (рыболовные лицензии, договоры о свободной ассоциации)
   const micro = gdp < 5 && !o;
+  const floor = WORLD.fiscalFloor ?? 0.08;
   const otherShare = o ? o.share : micro ? 0.2 : 0.01;
   if (micro) c.flags.microGrants = 0.2;
   e.collection = 0.9;
@@ -288,7 +315,7 @@ export function initEconomy(s: GameState, c: Country) {
   if (c.laws.trade === 'protectionist') e.tax.tariff += 0.06;
   if (c.id === 'USA') e.tax.tariff = 0.15;
   const tariffRev = e.tax.tariff * importsYear(c) * coll;
-  const need = Math.max(0.04 * gdp, revShare * gdp - otherShare * gdp - tariffRev);
+  const need = Math.max(floor / 2 * gdp, revShare * gdp - otherShare * gdp - tariffRev);
   const directShare = 0.35 + 0.25 * income;
   e.tax.direct = clamp((need * directShare) / (BASE_DIRECT * gdp * coll), 0.02, 0.7);
   e.tax.indirect = clamp((need * (1 - directShare)) / (BASE_INDIRECT * gdp * coll), 0.02, 0.4);
@@ -303,11 +330,11 @@ export function initEconomy(s: GameState, c: Country) {
   e.avgRate = clamp(e.marketRate * 0.75, 0.004, e.inflation > 0.3 ? 0.06 : 0.12);
   // Бюджет
   const interest = interestYear(c);
-  const nonInterest = Math.max(0.08 * gdp, e.expense - interest);
+  const nonInterest = Math.max(floor * gdp, e.expense - interest);
   const mil = Math.min(nonInterest * 0.7, (MILSPEND[c.id] ?? (c.regime === 'aut' ? 0.02 : 0.013)) * gdp);
-  const rest = Math.max(0.04 * gdp, nonInterest - mil);
-  const rich = { social: 0.42, health: 0.2, education: 0.14, admin: 0.1, infra: 0.08, research: 0.03, court: 0.03 };
-  const poor = { social: 0.2, health: 0.12, education: 0.22, admin: 0.2, infra: 0.18, research: 0.01, court: 0.07 };
+  const rest = Math.max(floor / 2 * gdp, nonInterest - mil);
+  const rich = WORLD.budgetShares?.rich ?? { social: 0.42, health: 0.2, education: 0.14, admin: 0.1, infra: 0.08, research: 0.03, court: 0.03 };
+  const poor = WORLD.budgetShares?.poor ?? { social: 0.2, health: 0.12, education: 0.22, admin: 0.2, infra: 0.18, research: 0.01, court: 0.07 };
   for (const k of Object.keys(rich) as (keyof typeof rich)[]) {
     const share = poor[k] + (rich[k] - poor[k]) * income;
     e.budget[k] = (rest * share) / gdp;
@@ -337,7 +364,8 @@ export function initEconomy(s: GameState, c: Country) {
   const g0 = realGrowth(s, c);
   e.potential = target - g0;
   e.growth = target;
-  c.flags.uNat = e.unemployment;
+  // Естественная безработица — без вклада законов, чтобы старт был равновесным
+  c.flags.uNat = e.unemployment - lawSum(c, 'unemployment');
 }
 
 // ---------------------------------------------------------------------------

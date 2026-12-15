@@ -1,7 +1,8 @@
 import { store, useStore } from '../store';
 import { Stat, Swatch } from '../components/widgets';
 import { living } from '../../core/state';
-import { money, pct, signedPct, people } from '../../core/format';
+import { money, pct, signedPct, people, num } from '../../core/format';
+import { WORLD } from '../../core/content';
 import { formatDate } from '../../core/calendar';
 import { seen } from '../intel';
 
@@ -18,7 +19,7 @@ export function WorldPanel() {
       <div className="stats">
         <Stat label="Мировой ВВП" value={money(worldGdp)} />
         <Stat label="Население мира" value={people(worldPop)} />
-        <Stat label="Нефть" value={`${Math.round(s.world.oil * 70)} $/барр.`} sub="оценка" />
+        <Stat label="Нефть" value={`${num(s.world.oil * WORLD.oilPrice, WORLD.oilPrice < 10 ? 2 : 0)} $/барр.`} sub="оценка" />
         <Stat label="Мировой цикл" value={s.world.cycle > 0.3 ? 'подъём' : s.world.cycle < -0.3 ? 'спад' : 'умеренный рост'} />
         <Stat label="Долларовая инфляция" value={pct(s.world.inflation, 1)} />
         <Stat label="Государств" value={all.length} />

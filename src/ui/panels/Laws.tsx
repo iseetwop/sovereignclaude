@@ -7,6 +7,7 @@ import { BILL_STAGES, type LJData } from '../../modules/laws_justice';
 import { formatDate } from '../../core/calendar';
 import { pct } from '../../core/format';
 import { Bar } from '../components/widgets';
+import { colonyProvs } from '../../core/state';
 
 const CATS: [Policy['category'], string][] = [['state', 'Государственное устройство'], ['rights', 'Права и свободы'], ['economy', 'Экономика'], ['social', 'Социальная политика'], ['security', 'Безопасность']];
 const DECREE_FORMS = ['pres', 'absmon', 'junta', 'theocracy', 'onepart'];
@@ -18,7 +19,8 @@ export function Laws() {
   const dlc = moduleActive(s, 'laws_justice');
   const lj = dlc ? (s.modules.laws_justice.data as LJData) : null;
   const active = lj?.bills.filter((b) => b.status === 'active') ?? [];
-  const visible = POLICIES.filter((p) => !p.module || moduleActive(s, p.module));
+  const hasColonies = colonyProvs(s, c.id).length > 0;
+  const visible = POLICIES.filter((p) => (!p.module || moduleActive(s, p.module)) && (!p.colonial || hasColonies || c.laws[p.id] !== undefined));
   return (
     <div className="col">
       <p className="small muted">

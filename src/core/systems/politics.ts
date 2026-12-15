@@ -9,9 +9,10 @@ import { POLICY, lawOption, POLICIES } from '../content';
 import { RULER_TITLE } from '../content';
 import { CULTURE_GROUP } from '../content';
 import { prov } from '../map/world';
-import { clamp, ctrlProvs, ownedProvs, warsOf, isPlayer, news, chronicle, sum, modeFactor } from '../state';
+import { clamp, ctrlProvs, ownedProvs, homeProvs, colonyProvs, warsOf, isPlayer, news, chronicle, sum, modeFactor } from '../state';
 import { lawSum, gdpPerCapita, BUDGET_LINES, BUDGET_NAMES, occupiedShare, type Factor } from './economy';
 import { ymdArray, toJDN, formatDate } from '../calendar';
+import { initDemography } from './population';
 import { pct } from '../format';
 
 export const GROUP_NAME = (id: string) => GROUPS[id as GroupId]?.name ?? id;
@@ -186,6 +187,8 @@ export function stabilityFactors(s: GameState, c: Country): Factor[] {
   if (c.eco.arrears > 0) f.push({ label: 'Неплатежи государства', value: -5 });
   const unrest = avgUnrest(s, c);
   if (unrest > 0.2) f.push({ label: 'Беспорядки в провинциях', value: -(unrest - 0.2) * 25 });
+  const colUnrest = colonialUnrest(s, c);
+  if (colUnrest > 0.3) f.push({ label: 'Национальные движения в колониях', value: -(colUnrest - 0.3) * 10 });
   const shock = c.flags.stabShock ?? 0;
   if (shock) f.push({ label: 'Потрясения', value: shock });
   return f;
@@ -211,10 +214,17 @@ export function legitimacyFactors(s: GameState, c: Country): Factor[] {
   return f;
 }
 
+/** Средние беспорядки в метрополии (взвешенные по населению). */
 export function avgUnrest(s: GameState, c: Country): number {
-  const owned = ownedProvs(s, c.id);
+  return weightedUnrest(s, homeProvs(s, c.id));
+}
+/** Сила национальных движений в колониях (взвешенная по населению). */
+export function colonialUnrest(s: GameState, c: Country): number {
+  return weightedUnrest(s, colonyProvs(s, c.id));
+}
+function weightedUnrest(s: GameState, ids: number[]): number {
   let tot = 0, u = 0;
-  for (const id of owned) { const p = s.provinces[id]; tot += p.pop; u += p.pop * p.unrest; }
+  for (const id of ids) { const p = s.provinces[id]; tot += p.pop; u += p.pop * p.unrest; }
   return tot > 0 ? u / tot : 0;
 }
 
@@ -225,8 +235,10 @@ export function adminCapacity(c: Country): number {
 }
 export function adminLoad(s: GameState, c: Country): { total: number; parts: Factor[] } {
   const parts: Factor[] = [];
-  const provs = ownedProvs(s, c.id).length;
+  const provs = homeProvs(s, c.id).length;
   parts.push({ label: 'Текущее управление', value: 30 + Math.sqrt(provs) * 4 });
+  const cols = colonyProvs(s, c.id).length;
+  if (cols) parts.push({ label: 'Колониальное управление', value: Math.sqrt(cols) * 2 });
   let laws = 0;
   for (const [pid, impl] of Object.entries(c.lawImpl)) if (impl < 1) laws += POLICY[pid]?.load ?? 2;
   if (laws) parts.push({ label: 'Внедрение законов', value: laws * 3 });
@@ -246,6 +258,7 @@ export function adminEfficiency(c: Country): number {
 
 // ---------------------------------------------------------------------------
 export function initPolitics(s: GameState, c: Country) {
+  initDemography(c);
   c.adminCap = adminCapacity(c);
   c.adminLoad = adminLoad(s, c).total;
   for (const g of c.groups) g.approval = targetApproval(s, c, g.id as GroupId);
@@ -259,6 +272,7 @@ export function initPolitics(s: GameState, c: Country) {
 
 export function provinceUnrestTarget(s: GameState, c: Country, id: number): number {
   const p = s.provinces[id];
+  if (p.colony && p.o === c.id) return colonyUnrestTarget(s, c, id);
   let u = Math.max(0, (60 - c.stability) / 60) * 0.8;
   u += sum(c.groups.map((g) => g.influence * g.radical)) * 0.25;
   const wars = warsOf(s, c.id);
@@ -270,6 +284,23 @@ export function provinceUnrestTarget(s: GameState, c: Country, id: number): numb
   u -= lawSum(c, 'repression') * 0.15;
   u -= (p.b.housing ?? 0) * 0.03;
   if (c.demo.food < 0.9) u += (0.9 - c.demo.food) * 0.8;
+  return clamp(u, 0, 1);
+}
+
+/**
+ * Национальное движение в колонии: растёт от чужой власти, слабости метрополии, разорения и голода,
+ * слабеет от уступок (самоуправление, косвенное управление) и подавления — с ценой по законам.
+ */
+export function colonyUnrestTarget(s: GameState, c: Country, id: number): number {
+  const p = s.provinces[id];
+  let u = 0.12;
+  if (p.culture !== c.culture) u += 0.12;
+  u += Math.max(0, (60 - c.stability) / 60) * 0.25;
+  u += lawSum(c, 'colonyUnrest');
+  if (p.c !== p.o) u += 0.35;
+  u += p.dmg * 0.3;
+  u -= lawSum(c, 'repression') * 0.1;
+  if (warsOf(s, c.id).length) u += c.mil.exhaustion * 0.2;
   return clamp(u, 0, 1);
 }
 

@@ -40,6 +40,33 @@ export const TREATY_NAMES: Record<TreatyType, string> = {
   subsidy: 'Субсидия', ceasefire: 'Перемирие', peace: 'Мирный договор (перемирие)', sanction: 'Санкции',
 };
 
+export const OVERLORD_LABEL: Record<NonNullable<Country['overlord']>['kind'], string> = {
+  dominion: 'Доминион: общий монарх и особые связи', nominal: 'Признаём центральное правительство', puppet: 'Зависимость от покровителя',
+};
+export const OVERLORD_KIND: Record<NonNullable<Country['overlord']>['kind'], string> = {
+  dominion: 'доминион', nominal: 'номинальное подчинение', puppet: 'зависимое государство',
+};
+
+/**
+ * Лояльность зависимого государства покровителю: к ней стремится текущее значение (медленно).
+ * Каждое слагаемое объяснимо; эпоха задаёт исходное значение на старте.
+ */
+export function loyaltyFactors(s: GameState, c: Country): Factor[] {
+  const o = c.overlord;
+  const O = o ? s.countries[o.id] : undefined;
+  if (!o || !O?.exists) return [];
+  const f: Factor[] = [{ label: 'Устройство отношений', value: o.kind === 'dominion' ? 55 : o.kind === 'puppet' ? 45 : 30 }];
+  f.push({ label: 'Мнение о покровителе', value: clamp(opinion(s, c.id, o.id) * 0.25, -20, 20) });
+  const ratio = (militaryStrength(s, o.id) + 1) / (militaryStrength(s, c.id) + 1);
+  f.push({ label: 'Соотношение сил', value: clamp(Math.log2(ratio) * 4, -15, 20) });
+  if (O.stability < 45) f.push({ label: 'Слабость покровителя', value: -(45 - O.stability) * 0.4 });
+  if (warBetween(s, c.id, o.id)) f.push({ label: 'Война с покровителем', value: -60 });
+  const enemies = [...enemiesOf(s, o.id)];
+  if (enemies.some((e) => atWar(s, c.id, e))) f.push({ label: 'Общий враг', value: 10 });
+  return f;
+}
+export const loyaltyTarget = (s: GameState, c: Country) => clamp(sum(loyaltyFactors(s, c).map((x) => x.value)), 0, 100);
+
 // ---------------------------------------------------------------------------
 /** Мнение a о b с разложением на причины. */
 export function opinionFactors(s: GameState, a: CountryId, b: CountryId): Factor[] {
@@ -62,6 +89,8 @@ export function opinionFactors(s: GameState, a: CountryId, b: CountryId): Factor
   if (treatyBetween(s, 'subsidy', b, a)) f.push({ label: 'Получаем от них помощь', value: 15 });
   if (sanctions(s, b, a)) f.push({ label: 'Они ввели против нас санкции', value: -25 });
   if (sanctions(s, a, b)) f.push({ label: 'Мы ввели против них санкции', value: -10 });
+  if (A.overlord?.id === b) f.push({ label: OVERLORD_LABEL[A.overlord.kind], value: 5 + A.overlord.loyalty * 0.35 });
+  if (B.overlord?.id === a) f.push({ label: 'Зависимое от нас государство', value: B.overlord.kind === 'dominion' ? 25 : 15 });
   const cga = CULTURE_GROUP[A.culture], cgb = CULTURE_GROUP[B.culture];
   if (A.culture === B.culture) f.push({ label: 'Общий народ', value: 12 });
   else if (cga && cga === cgb) f.push({ label: 'Родственная культура', value: 6 });
@@ -226,6 +255,7 @@ export function evaluate(s: GameState, msg: Pick<DiploMessage, 'kind' | 'from' |
       if (!war || war.status !== 'active') { add('Война уже окончена', -100); break; }
       const enemy = terms.side === 'def' ? war.attackers.leader : war.defenders.leader;
       add('Союзнический долг', sameOrg(s, to, from, true) ? 55 : 45);
+      if (B.overlord?.id === from) add('Зависимость от призывающего', (B.overlord.loyalty - 40) * 0.8);
       add('Мнение о союзнике', op * 0.3);
       add('Мнение о противнике', -opinion(s, to, enemy) * 0.3);
       const eStr = militaryStrength(s, enemy);
@@ -517,6 +547,12 @@ export function monthlyDiplomacy(s: GameState) {
     }
     // Субсидия прекращается, если плательщик не существует
     if (t.status === 'in_force' && t.parties.some((p) => !s.countries[p]?.exists)) t.status = 'terminated';
+  }
+  // Лояльность зависимых государств медленно следует за обстоятельствами
+  for (const c of Object.values(s.countries)) {
+    if (!c.overlord) continue;
+    if (!c.exists || !s.countries[c.overlord.id]?.exists) { delete c.overlord; continue; }
+    c.overlord.loyalty = clamp(c.overlord.loyalty + (loyaltyTarget(s, c) - c.overlord.loyalty) * 0.05, 0, 100);
   }
   if (s.treaties.length > 1500) s.treaties = s.treaties.filter((t) => t.status === 'in_force' || t.status === 'ratification' || t.signed > day - 3650);
   for (const k of Object.keys(s.relations)) {

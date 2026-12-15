@@ -8,20 +8,17 @@
  */
 import type { EraData, EraPackage } from '../content/eras/types';
 
-export type { EraPackage, EraData } from '../content/eras/types';
-export type { GeoDef, GovForm, Regime, MacroRegion } from '../content/eras/modern2026/geo';
-export type { GroupId, GroupDef } from '../content/eras/modern2026/groups';
-export type { Policy, LawOption, LawEffects } from '../content/eras/modern2026/laws';
-export type { TechDef, TechEffects } from '../content/eras/modern2026/tech';
-export type { ProjectType } from '../content/eras/modern2026/projects';
-export type { CityRow } from '../content/eras/modern2026/cities';
-export type { OrgDef } from '../content/eras/modern2026/world2026';
+export type {
+  EraPackage, EraData, GeoDef, GovForm, Regime, MacroRegion, GroupId, GroupDef, Policy, LawOption, LawEffects,
+  TechDef, TechEffects, ProjectType, CityRow, OrgDef, WorldParams,
+} from '../content/eras/types';
 
 type D = EraData;
 
 // ---------- география и население ----------
 export let allGeo: D['geo']['allGeo'];
 export let geoByCode: D['geo']['geoByCode'];
+export let unitName: D['geo']['unitName'];
 export let CULTURE_GROUP: D['geo']['CULTURE_GROUP'];
 export let CULTURE_NAME: D['geo']['CULTURE_NAME'];
 export let CITIES: D['cities']['CITIES'];
@@ -60,6 +57,7 @@ export let lawOption: D['laws']['lawOption'];
 export let STAGES: D['tech']['STAGES'];
 export let TECHS: D['tech']['TECHS'];
 export let TECH: D['tech']['TECH'];
+export let TECH_FIELDS: D['tech']['TECH_FIELDS'];
 export let PROJECT_TYPES: D['projects']['PROJECT_TYPES'];
 export let PROJECT_TYPE: D['projects']['PROJECT_TYPE'];
 // ---------- связи мира на старт ----------
@@ -68,7 +66,7 @@ export let RIVALS: D['world']['RIVALS'];
 export let FRIENDS: D['world']['FRIENDS'];
 
 function bind(d: D) {
-  ({ allGeo, geoByCode, CULTURE_GROUP, CULTURE_NAME } = d.geo);
+  ({ allGeo, geoByCode, unitName, CULTURE_GROUP, CULTURE_NAME } = d.geo);
   ({ CITIES, cityNameAt } = d.cities);
   ({ REGIONS } = d.regions);
   ({
@@ -77,7 +75,7 @@ function bind(d: D) {
   } = d.params);
   ({ GROUPS, GROUP_IDS } = d.groups);
   ({ POLICIES, POLICY, lawOption } = d.laws);
-  ({ STAGES, TECHS, TECH } = d.tech);
+  ({ STAGES, TECHS, TECH, TECH_FIELDS } = d.tech);
   ({ PROJECT_TYPES, PROJECT_TYPE } = d.projects);
   ({ ORGS, RIVALS, FRIENDS } = d.world);
 }
@@ -108,6 +106,6 @@ export function useEra(id?: string): EraPackage {
 
 export const activeEra = (): EraPackage => active ?? useEra();
 export const eraInstalled = (id: string) => ERAS.has(id);
-export const eraList = (): EraPackage[] => [...ERAS.values()];
+export const eraList = (): EraPackage[] => [...ERAS.values()].sort((a, b) => a.order - b.order);
 /** Растёт при каждой смене эпохи: кэши, построенные по справочникам, сверяют её. */
 export const eraGeneration = () => generation;

@@ -118,7 +118,7 @@ export function startProject(s: GameState, c: Country, type: string, provId: Pro
   if (err) return err;
   const t = PROJECT_TYPE[type];
   const cost = projectCost(s, type, provId, c);
-  const name = provId !== null ? provinceNames(2026)[provId] : c.name;
+  const name = provId !== null ? provinceNames()[provId] : c.name;
   const p: Project = {
     id: nextId(s, 'p'), country: c.id, type, title: `${t.name}: ${name}`, prov: provId, cost, spent: 0, progress: 0,
     duration: Math.round(t.months * 30.4 * modeFactor(s, 'projects')), started: s.clock.day, status: 'executing', load: t.load, commissioned: null, orderId,

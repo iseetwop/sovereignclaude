@@ -54,7 +54,7 @@ initWorld({
   ...JSON.parse(readFileSync(new URL('../public/data/world.json', import.meta.url), 'utf8')),
   topology: JSON.parse(readFileSync(new URL('../data/world-topology.json', import.meta.url), 'utf8')).topology,
 });
-const state: GameState = newGame({ country: 'UKR', mode: 'realistic', seed: 7, modules: [] });
+const state: GameState = newGame({ country: 'UKR', mode: 'realistic', seed: 7, modules: [], era: 'modern2026' });
 const world = getWorld();
 const topo = world.topology;
 const obj = topo.objects.p;

@@ -3,23 +3,8 @@
  * только после этого действует его эффект (§8 оригинала: «не мгновенно»).
  * cost — множитель к годовому выпуску провинции (не меньше minCost), months — срок при полном финансировании.
  */
-export interface ProjectType {
-  id: string;
-  name: string;
-  desc: string;
-  /** стоимость = max(minCost, costShare × годовой выпуск провинции) */
-  costShare: number;
-  minCost: number;
-  months: number;
-  load: number;
-  /** область применения */
-  scope: 'province' | 'country';
-  stages: string[];
-  effect: string;
-  /** максимум уровней в провинции */
-  maxLevel: number;
-  module?: string;
-}
+import type { ProjectType } from '../types';
+export type { ProjectType } from '../types';
 
 export const PROJECT_TYPES: ProjectType[] = [
   { id: 'infra', name: 'Транспортная инфраструктура', desc: 'Дороги, железные дороги, мосты.', costShare: 0.06, minCost: 0.3, months: 24, load: 2, scope: 'province', stages: ['Проектирование', 'Строительство', 'Ввод в эксплуатацию'], effect: '+10% к инфраструктуре: выпуск провинции, скорость войск, снабжение', maxLevel: 5 },

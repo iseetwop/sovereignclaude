@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { store, useStore } from '../store';
 import { Stat, Factors, Swatch, CertaintyTag, Tabs } from '../components/widgets';
-import { opinion, opinionFactors, trust, evaluate, KIND_NAMES, TREATY_NAMES } from '../../core/systems/diplomacy';
+import { opinion, opinionFactors, trust, evaluate, KIND_NAMES, TREATY_NAMES, OVERLORD_KIND } from '../../core/systems/diplomacy';
 import { atWar, treatyBetween, sanctions, relGet, treatiesOf, defensiveAllies, warsOf, ownedProvs, living } from '../../core/state';
-import { money, people, pct, signed, men } from '../../core/format';
+import { money, people, pct, signed, men, fromShown, perCapita } from '../../core/format';
 import { gdpPerCapita } from '../../core/systems/economy';
 import { militaryStrength, menUnderArms } from '../../core/systems/military';
 import { GOV_NAMES, REGIME_NAMES } from '../names';
@@ -103,7 +103,7 @@ export function CountryPanel({ id }: { id: string }) {
   const gdp = seen(s, id, c.eco.gdp, 'gdp'), pop = seen(s, id, c.demo.total, 'pop'), army = seen(s, id, menUnderArms(s, id), 'army');
   const stab = seen(s, id, c.stability, 'stab');
   const claims = s.countries[me].ai.claims.filter((p) => s.provinces[p].o === id);
-  const names = provinceNames(2026);
+  const names = provinceNames();
   const propose = (kind: MessageKind) => {
     const ev = evaluate(s, { kind, from: me, to: id, terms: {} });
     const verdict = ev.score > 0 ? 'Советники считают, что предложение скорее примут.' : 'Советники считают, что предложение скорее отклонят.';
@@ -126,11 +126,14 @@ export function CountryPanel({ id }: { id: string }) {
       <Factors title="Почему у них такое мнение о нас" factors={opinionFactors(s, id, me)} format={(v) => signed(v, 0)} />
       <Factors title="Наше мнение о них" factors={opinionFactors(s, me, id)} format={(v) => signed(v, 0)} />
       <div className="card small">
+        {c.ruler.name && <div>{c.ruler.title}: <b>{c.ruler.name}</b></div>}
+        {c.overlord && s.countries[c.overlord.id] && <div>Зависимость: {OVERLORD_KIND[c.overlord.kind]} — {s.countries[c.overlord.id].name} (лояльность ≈ {Math.round(c.overlord.loyalty / 10) * 10})</div>}
+        {!c.recognized && <div className="warn">Признано немногими государствами</div>}
         <div>Организации: {c.organizations.map((o) => s.organizations.find((x) => x.id === o)?.name).filter(Boolean).join(', ') || 'нет'}</div>
         <div>Союзники: {allies.slice(0, 8).join(', ') || 'нет'}{allies.length > 8 ? ` и ещё ${allies.length - 8}` : ''}</div>
         <div>Войны: {warsOf(s, id).map((w) => w.name).join('; ') || 'нет'}</div>
         <div>Посольство: {rel.embassy ? 'есть' : 'отношения разорваны'} · ядерное оружие: {c.nuclear ? 'есть' : 'нет'}</div>
-        <div className="muted">Военная мощь: {(militaryStrength(s, id) / Math.max(1, militaryStrength(s, me))).toFixed(2)} от нашей · ВВП на душу ≈ {Math.round(gdpPerCapita(c)).toLocaleString('ru-RU')} $</div>
+        <div className="muted">Военная мощь: {(militaryStrength(s, id) / Math.max(1, militaryStrength(s, me))).toFixed(2)} от нашей · ВВП на душу ≈ {perCapita(gdpPerCapita(c))}</div>
       </div>
       {!war && (
         <div className="card col">
@@ -146,8 +149,8 @@ export function CountryPanel({ id }: { id: string }) {
           </div>
           <div className="row wrap">
             <label className="row small">Помощь, млрд $ <input type="number" min={0} step={0.5} value={aid} onChange={(e) => setAid(e.target.value)} style={{ width: 90 }} /></label>
-            <button className="btn sm" onClick={() => store.act({ type: 'aid', to: id, amount: Number(aid), oneOff: true })}>Разово</button>
-            <button className="btn sm" onClick={() => store.act({ type: 'aid', to: id, amount: Number(aid), oneOff: false, years: 5 })}>Ежегодно, 5 лет</button>
+            <button className="btn sm" onClick={() => store.act({ type: 'aid', to: id, amount: fromShown(Number(aid)), oneOff: true })}>Разово</button>
+            <button className="btn sm" onClick={() => store.act({ type: 'aid', to: id, amount: fromShown(Number(aid)), oneOff: false, years: 5 })}>Ежегодно, 5 лет</button>
           </div>
           <h3 style={{ marginTop: 6 }}>Давление</h3>
           <div className="row wrap">

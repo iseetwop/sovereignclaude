@@ -222,11 +222,21 @@ export interface Country {
   recognized: boolean;
   /** повстанческое движение: против какого государства воюет */
   faction?: { of: CountryId; kind: 'rebels' | 'separatists' };
+  /**
+   * Зависимость от другого государства: доминион (общий монарх, особые связи), номинальное
+   * подчинение (группировка признаёт центральное правительство на словах), марионетка.
+   * loyalty 0..100 — насколько зависимое государство следует за покровителем.
+   */
+  overlord?: Overlord;
+  /** облик государства (вариант названия и титулов из пакета эпохи); нет — облик по умолчанию */
+  look?: string;
   /** репутация государства в мире 0..100 (соблюдение договоров, агрессия) */
   reputation: number;
   /** историческое примечание и метка достоверности стартовых данных */
   origin: { certainty: Certainty; note: string };
 }
+
+export interface Overlord { id: CountryId; kind: 'dominion' | 'nominal' | 'puppet'; loyalty: number }
 
 export interface ProvinceState {
   /** владелец (признанная принадлежность) */

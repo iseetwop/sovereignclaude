@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { store, useStore } from '../store';
 import { Stat } from '../components/widgets';
 import { paymentCalendar, forecast, freeCash, reservedTotal, usableReserves, type TCData } from '../../modules/treasury_credit';
-import { money, pct } from '../../core/format';
+import { money, pct, fromShown } from '../../core/format';
 import { formatDate } from '../../core/calendar';
 
 export function Treasury() {
@@ -42,7 +42,7 @@ export function Treasury() {
         <div className="row wrap">
           <input type="text" value={purpose} onChange={(e) => setPurpose(e.target.value)} aria-label="Назначение резерва" className="grow" />
           <input type="number" value={amt} min={0} step={0.5} onChange={(e) => setAmt(e.target.value)} aria-label="Сумма, млрд $" style={{ width: 90 }} />
-          <button className="btn sm" onClick={() => store.act({ type: 'module', name: 'tc_reserve', args: { purpose, amount: Number(amt) } })}>Зарезервировать</button>
+          <button className="btn sm" onClick={() => store.act({ type: 'module', name: 'tc_reserve', args: { purpose, amount: fromShown(Number(amt)) } })}>Зарезервировать</button>
         </div>
       </div>
       <div className="card col">

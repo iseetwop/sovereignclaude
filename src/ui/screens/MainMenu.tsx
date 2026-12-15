@@ -3,6 +3,7 @@ import { store } from '../store';
 import { listSaves, readSave, importSave, deleteSave, type SaveMeta } from '../saves';
 import { ENGINE_VERSION } from '../../core/state';
 import { allModules } from '../../core/modules';
+import { eraList } from '../../core/content';
 import type { LoadResult } from '../../core/save';
 
 export function MainMenu() {
@@ -23,7 +24,7 @@ export function MainMenu() {
     <div className="screen-center">
       <div className="menu">
         <h1 className="logo">SOVEREIGN</h1>
-        <p className="tagline">Глобальная стратегия. Мир на 1 января 2026 года.</p>
+        <p className="tagline">Глобальная стратегия. Эпохи: {eraList().map((e) => e.startYear).join(' и ')}.</p>
         {view === 'main' && (
           <div className="stack">
             {latest && <button className="btn primary" onClick={() => readSave(latest.id).then(apply)}>Продолжить — {latest.country}, {latest.date}</button>}
@@ -64,7 +65,7 @@ export function MainMenu() {
                 <div className="small muted">{m.desc}</div>
               </div>
             ))}
-            <p className="small dim" style={{ marginTop: 10 }}>Карта: Natural Earth (общественное достояние). Стартовые данные — оценки по открытым источникам на 1 января 2026 г. Руководители государств обозначены только должностями.</p>
+            <p className="small dim" style={{ marginTop: 10 }}>Карта: Natural Earth (общественное достояние). Стартовые данные — оценки по открытым источникам: для 1936 г. — переписи 1930-х годов и база Мэддисона, для 2026 г. — сводки МВФ, ООН и IISS. В эпохе 1936 руководители названы историческими именами (их действия в кампании — симуляция), в эпохе 2026 — только должностями.</p>
           </div>
         )}
         <div className="menu-foot">Версия {ENGINE_VERSION}</div>

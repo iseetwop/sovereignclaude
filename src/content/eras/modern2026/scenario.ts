@@ -5,7 +5,7 @@
 import type { Army, Country, CountryId, GameState, Group, Mode, ProvinceState, Budget, Treaty, War } from '../../../core/types';
 import { getWorld, provinceOfCity, prov } from '../../../core/map/world';
 import { allGeo, geoByCode, type GeoDef } from './geo';
-import { CITIES } from './cities';
+import { CITIES } from '../../cities';
 import {
   START_YEAR, UNIT, REVENUE_SHARE, DEFICIT, DEBT, MILSPEND, INFLATION, GROWTH, MODERN_DEMOGRAPHY, OTHER_REVENUE, OPENNESS,
   RESERVES, UNEMPLOYMENT, LEGISLATURES, ELECTIONS_2026, COLORS, RULER_TITLE, NUCLEAR, WORLD,
@@ -24,6 +24,8 @@ import { initEconomy, provinceOutput } from '../../../core/systems/economy';
 import { militaryQualityCap, soldierCost, upkeepRequired } from '../../../core/systems/military';
 import { initModules } from '../../../core/modules';
 import { createFaction } from '../../../core/systems/events';
+import { assignColors, emptyBudget, computeTradePartners, armyName } from '../common';
+export { computeTradePartners, armyName } from '../common';
 
 import type { NewGameOptions } from '../../../core/scenario';
 
@@ -83,33 +85,6 @@ function initialLaws(g: GeoDef, gdppc: number): Record<string, string> {
   return law;
 }
 
-/** Палитра для раскраски государств без фиксированного цвета: приглушённые, различимые тона. */
-const PALETTE = [
-  '#8fb08a', '#c9a26b', '#a7889f', '#7fa4b8', '#c2836b', '#9aa86a', '#b5a07a', '#7f9fa0', '#b07f7f', '#93a1c2', '#c7b26a', '#8aa58f',
-  '#b68fae', '#a3b58c', '#c79a8a', '#7e93ad', '#ab9b6b', '#91b0a6', '#c0a0b8', '#a38a6e', '#88a9c9', '#b8b083', '#9f7f95', '#7da07a',
-];
-
-function assignColors(codes: string[], adjacency: Map<string, Set<string>>): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const c of codes) if (COLORS[c]) out[c] = COLORS[c];
-  const order = codes.filter((c) => !out[c]).sort((a, b) => (adjacency.get(b)?.size ?? 0) - (adjacency.get(a)?.size ?? 0) || a.localeCompare(b));
-  for (const c of order) {
-    const used = new Set([...(adjacency.get(c) ?? [])].map((n) => out[n]).filter(Boolean));
-    const start = hashStr(c) % PALETTE.length;
-    let chosen = PALETTE[start];
-    for (let k = 0; k < PALETTE.length; k++) {
-      const col = PALETTE[(start + k) % PALETTE.length];
-      if (!used.has(col)) { chosen = col; break; }
-    }
-    out[c] = chosen;
-  }
-  return out;
-}
-
-function emptyBudget(): Budget {
-  return { admin: 0, military: 0, infra: 0, education: 0, health: 0, social: 0, research: 0, court: 0 };
-}
-
 export function buildStart(opts: NewGameOptions): GameState {
   const world = getWorld();
   const seed = (opts.seed ?? (Date.now() & 0x7fffffff)) >>> 0;
@@ -164,7 +139,9 @@ export function buildStart(opts: NewGameOptions): GameState {
     const ps: ProvinceState = {
       o: owner, c: owner, pop: p.pop, pc,
       infra: clamp(0.25 + 0.22 * Math.log10(Math.max(300, gdppc) / 1000), 0.1, 1),
-      fort: 0, dmg: 0, unrest: 0, integ: g.owner ? 0.8 : 1, colony: !!g.owner,
+      fort: 0, dmg: 0, unrest: 0, integ: g.owner ? 0.8 : 1,
+      // В 2026 г. несамостоятельные территории входят в экономику и население владельца
+      colony: false,
       culture: g.culture, religion: g.religion, b: {},
     };
     s.provinces.push(ps);
@@ -187,7 +164,7 @@ export function buildStart(opts: NewGameOptions): GameState {
       }
     }
   }
-  const colors = assignColors(codes, adjacency);
+  const colors = assignColors(codes, adjacency, COLORS);
   for (const code of codes) {
     const g = geoByCode(code)!;
     s.countries[code] = makeCountry(s, g, colors[code]);
@@ -354,30 +331,6 @@ function makeCountry(s: GameState, g: GeoDef, color: string): Country {
   return country;
 }
 
-/** Доли торговли с партнёрами: ВВП партнёра / расстояние, с бонусом соседства и общего рынка. */
-export function computeTradePartners(s: GameState) {
-  const list = Object.values(s.countries).filter((c) => c.exists);
-  const cap = new Map<string, { lat: number; lon: number }>();
-  for (const c of list) { const p = prov(c.capital ?? ownedProvs(s, c.id)[0] ?? 0); cap.set(c.id, { lat: p.lat, lon: p.lon }); }
-  for (const a of list) {
-    const pa = cap.get(a.id)!;
-    const scores: [string, number][] = [];
-    for (const b of list) {
-      if (b.id === a.id) continue;
-      const pb = cap.get(b.id)!;
-      const dLat = (pa.lat - pb.lat) * 111, dLon = (pa.lon - pb.lon) * 111 * Math.cos(((pa.lat + pb.lat) / 2) * Math.PI / 180);
-      const dist = Math.max(300, Math.sqrt(dLat * dLat + dLon * dLon));
-      let sc = b.eco.gdp / Math.pow(dist, 0.9);
-      if (s.organizations.some((o) => o.kind === 'economic' && o.members.includes(a.id) && o.members.includes(b.id))) sc *= 2;
-      scores.push([b.id, sc]);
-    }
-    scores.sort((x, y) => y[1] - x[1]);
-    const top = scores.slice(0, 14);
-    const tot = top.reduce((x, [, v]) => x + v, 0) || 1;
-    a.trade = Object.fromEntries(top.map(([k, v]) => [k, Math.round((v / tot) * 1000) / 1000]));
-  }
-}
-
 /** Стартовые армии: сухопутные силы делятся на группировки у столицы, у границ с соперниками и на фронте. */
 function createInitialArmies(s: GameState, c: Country) {
   const g = geoByCode(c.id)!;
@@ -425,12 +378,6 @@ function createInitialArmies(s: GameState, c: Country) {
     s.armies[id] = army;
   });
   c.mil.manpower = Math.round(c.demo.total * c.demo.c1 * 0.04);
-}
-
-export function armyName(s: GameState, owner: CountryId, idx: number): string {
-  const n = Object.values(s.armies).filter((a) => a.owner === owner).length + 1;
-  const ord = n === 1 ? '1-я' : `${n}-я`;
-  return idx === 0 ? `${ord} армия (столичная)` : `${ord} армия`;
 }
 
 /** Сводная оценка провинции для интерфейса: выпуск, население. */

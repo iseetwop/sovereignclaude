@@ -13,7 +13,7 @@ export function Cities() {
   if (!s.modules.cities_trade) return <p className="muted">Дополнение «Города и торговые пути» не подключено к этой кампании.</p>;
   const d = s.modules.cities_trade.data as CTData;
   const cities = citiesOf(s, c);
-  const names = provinceNames(2026);
+  const names = provinceNames();
   return (
     <div className="col">
       <Tabs tabs={[['routes', 'Торговые пути'], ['cities', `Города (${cities.length})`]]} value={tab} onChange={setTab} />

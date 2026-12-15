@@ -4,7 +4,7 @@
 import type { Country, CountryId, GameState, ProvinceId, War } from '../types';
 import {
   clamp, nextId, news, chronicle, isPlayer, atWar, warsOf, sideOf, defensiveAllies, addOpinion, addTrust, treatyBetween,
-  ownedProvs, ctrlProvs, setControl, setOwner, living, sameOrg,
+  ownedProvs, ctrlProvs, colonyProvs, setControl, setOwner, living, sameOrg,
 } from '../state';
 import { provinceOutput } from './economy';
 import { findPath } from './military';
@@ -13,6 +13,7 @@ import { sendMessage, registerWarHooks } from './diplomacy';
 import type { DiploMessage } from '../types';
 import type { Factor } from './economy';
 import { bumpGroup } from './politics';
+import { CULTURE_GROUP } from '../content';
 
 export type PeaceKind = 'white' | 'cede' | 'annex' | 'reparations' | 'independence';
 export const PEACE_NAMES: Record<PeaceKind, string> = {
@@ -180,7 +181,14 @@ export function makePeace(s: GameState, w: War, winner: CountryId, loser: Countr
   if (terms.kind === 'cede' && terms.provinces) for (const p of terms.provinces) ceded.add(p);
   if (terms.kind === 'annex') for (const p of ownedProvs(s, loser)) ceded.add(p);
   if (terms.kind === 'independence') for (const p of ctrlProvs(s, winner)) if (s.provinces[p].o === loser) ceded.add(p);
+  // Колониальная держава присоединяет земли другого народа как колонии (в эпохах без колоний правило не срабатывает)
+  const empire = colonyProvs(s, winner).length > 0;
   for (const p of ceded) setOwner(s, p, winner);
+  for (const p of ceded) {
+    const ps = s.provinces[p];
+    ps.colony = empire && (CULTURE_GROUP[ps.culture] ?? ps.culture) !== (CULTURE_GROUP[W.culture] ?? W.culture);
+  }
+  if (ceded.size) s.mapRev++;
   // Всё остальное занятое возвращается владельцам
   for (const m of allMembers) {
     for (const p of ctrlProvs(s, m)) {
@@ -246,6 +254,15 @@ export function monthlyWars(s: GameState) {
       w.status = 'ended'; w.ended = s.clock.day; w.result = 'Одна из сторон прекратила существование';
       continue;
     }
+    // Государство без подконтрольной территории и без войск капитулирует перед лидером другой стороны
+    for (const [side, other] of [[w.attackers, w.defenders], [w.defenders, w.attackers]] as const) {
+      const lead = s.countries[side.leader];
+      if (w.status !== 'active' || !lead || lead.faction) continue;
+      if (ctrlProvs(s, lead.id).length > 0 || Object.values(s.armies).some((a) => a.owner === lead.id)) continue;
+      makePeace(s, w, other.leader, lead.id, { kind: 'annex', winner: other.leader });
+      w.result = `Капитуляция: ${w.result}`;
+    }
+    if (w.status !== 'active') continue;
     // Повстанцы без провинций и армий разгромлены
     for (const side of [w.attackers, w.defenders]) {
       for (const m of [...side.members]) {

@@ -1,10 +1,9 @@
 import { store, useStore } from '../store';
 import { Slider, Bar, Stat } from '../components/widgets';
-import { TECHS, TECH, STAGES } from '../../core/content';
+import { TECHS, TECH, STAGES, TECH_FIELDS } from '../../core/content';
 import { canResearch, techCost, researchEfficiency, stageName } from '../../core/systems/development';
 import { money, pct } from '../../core/format';
 
-const FIELD: Record<string, string> = { digital: 'Цифровые', energy: 'Энергетика', bio: 'Биотехнологии', military: 'Военные', space: 'Космос', industry: 'Промышленность' };
 const EFFECT_NAMES: Record<string, string> = { growth: 'рост ВВП', health: 'здоровье', military: 'качество армии', research: 'эффективность науки', collection: 'собираемость налогов', food: 'продовольствие', navy: 'флот', aging: 'смягчение старения' };
 
 export function Tech() {
@@ -44,7 +43,7 @@ export function Tech() {
         const err = canResearch(c, t.id);
         return (
           <div className="card" key={t.id}>
-            <div className="row between"><b>{t.name}</b><span className="chip">{FIELD[t.field]}</span></div>
+            <div className="row between"><b>{t.name}</b><span className="chip">{TECH_FIELDS[t.field] ?? t.field}</span></div>
             <div className="small muted">{t.desc}</div>
             <div className="tiny" style={{ marginTop: 4 }}>
               Стоимость ≈ {money(techCost(s, c, t.id))} · не быстрее {t.years} лет · {Object.entries(t.effects).map(([k, v]) => `${EFFECT_NAMES[k] ?? k} ${v! > 0 ? '+' : ''}${k === 'growth' ? pct(v!, 1) : (v! * 100).toFixed(0) + '%'}`).join(', ') || (t.special === 'nuclear' ? 'ядерный статус, санкции' : '')}

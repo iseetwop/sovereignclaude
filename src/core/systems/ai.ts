@@ -183,6 +183,8 @@ function considerWar(s: GameState, c: Country) {
     const T = s.countries[t];
     if (!T?.exists || T.faction) return false;
     if (treatyBetween(s, 'peace', c.id, t) || treatyBetween(s, 'nap', c.id, t) || treatyBetween(s, 'alliance', c.id, t)) return false;
+    // Зависимое государство и его покровитель не воюют друг с другом, пока зависимость прочна
+    if ((c.overlord?.id === t && c.overlord.loyalty >= 30) || (T.overlord?.id === c.id && T.overlord.loyalty >= 30)) return false;
     const claims = c.ai.claims.some((pp) => s.provinces[pp].o === t);
     return claims || c.ai.rivals.includes(t);
   });

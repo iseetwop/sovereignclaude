@@ -8,7 +8,9 @@ export const START_YEAR = 2026;
 export const UNIT = 'млрд $';
 export const UNIT_SHORT = '$';
 
-export const WORLD = {
+import type { WorldParams, Demography } from '../types';
+
+export const WORLD: WorldParams = {
   /** базовая ставка по займам для надёжного заёмщика, в год */
   baseRate: 0.04,
   /** целевая инфляция, к которой стремятся экономики без шоков */
@@ -26,6 +28,11 @@ export const WORLD = {
   lethality: 0.012,
   /** доля трудоспособных, годных к призыву, при добровольной армии */
   draftable: 0.04,
+  money: { rate: 1, unit: '$', note: 'доллары США в текущих ценах' },
+  oilPrice: 70,
+  crisisLender: 'МВФ',
+  eventsOff: [],
+  colonyGrowth: {},
 };
 
 export const TAX_NAMES = { direct: 'Прямые налоги и соцвзносы (эффективная ставка)', indirect: 'НДС и акцизы (эффективная ставка)', tariff: 'Импортные пошлины (средняя ставка)' };
@@ -88,7 +95,7 @@ export const RULER_TITLE: Record<string, string> = {
 };
 
 /** Демография 2026 по макрорегионам: рождаемость, доли когорт 0–14 и 65+, смертность 0–14. */
-export const MODERN_DEMOGRAPHY: Record<string, { birth: number; c0: number; c2: number; d0: number; urban: number; literacy: number }> = {
+export const MODERN_DEMOGRAPHY: Record<string, Demography> = {
   weur: { birth: 0.0095, c0: 0.15, c2: 0.21, d0: 0.0006, urban: 0.8, literacy: 0.99 },
   neur: { birth: 0.0105, c0: 0.16, c2: 0.21, d0: 0.0005, urban: 0.85, literacy: 0.99 },
   seur: { birth: 0.0075, c0: 0.13, c2: 0.24, d0: 0.0005, urban: 0.72, literacy: 0.98 },

@@ -4,7 +4,7 @@
  * Также: мировая конъюнктура (нефть, цикл) и восстания.
  */
 import type { Country, CountryId, Decision, GameState, NewsRubric, ProvinceId } from '../types';
-import { geoByCode } from '../content';
+import { geoByCode, WORLD } from '../content';
 import { CULTURE_NAME } from '../content';
 import { prov, provinceNames } from '../map/world';
 import { rand, chance, weighted } from '../rng';
@@ -48,7 +48,7 @@ function pickProvince(s: GameState, c: Country, filter?: (p: ProvinceId) => bool
   if (!list.length) return null;
   return weighted(s, list.map((p) => [p, Math.sqrt(s.provinces[p].pop + 1)] as [ProvinceId, number]));
 }
-const pname = (p: ProvinceId) => provinceNames(2026)[p];
+const pname = (p: ProvinceId) => provinceNames()[p];
 const gdpShare = (c: Country, share: number, min = 0.002) => Math.max(min, c.eco.gdp * share);
 
 export const EVENTS: EventDef[] = [
@@ -210,7 +210,7 @@ export const EVENTS: EventDef[] = [
     title: () => 'Финансовый кризис',
     text: (s, c) => `Инвесторы бегут из страны: доходность облигаций ${pct(c.eco.marketRate, 1)}, долг ${pct(c.eco.debt / c.eco.gdp, 0)} ВВП, инфляция ${pct(c.eco.inflation, 0)}. Банки просят поддержки.`,
     options: (s, c) => [
-      { id: 'imf', label: 'Программа МВФ', hint: `Кредит ≈ ${money(gdpShare(c, 0.04))} под 3%; условие — сокращение соцрасходов на 10%`, apply: (s, c) => { const amt = gdpShare(c, 0.04); c.eco.loans.push({ id: nextId(s, 'l'), lender: 'МВФ', principal: amt, rate: 0.03, start: s.clock.day, maturity: s.clock.day + 5 * 365, amortize: amt / 60 }); c.eco.debt += amt; earn(c, 'misc', 0); c.eco.treasury += amt; c.eco.acc.fin += amt; c.eco.budget.social *= 0.9; c.eco.budget.admin *= 0.95; bumpGroup(c, 'pensioners', -8); bumpGroup(c, 'workers', -6); return 'Подписан меморандум с МВФ.'; } },
+      { id: 'imf', label: `Стабилизационный заём (${WORLD.crisisLender})`, hint: `Кредит ≈ ${money(gdpShare(c, 0.04))} под 3%; условие — сокращение соцрасходов на 10%`, apply: (s, c) => { const amt = gdpShare(c, 0.04); c.eco.loans.push({ id: nextId(s, 'l'), lender: WORLD.crisisLender, principal: amt, rate: 0.03, start: s.clock.day, maturity: s.clock.day + 5 * 365, amortize: amt / 60 }); c.eco.debt += amt; earn(c, 'misc', 0); c.eco.treasury += amt; c.eco.acc.fin += amt; c.eco.budget.social *= 0.9; c.eco.budget.admin *= 0.95; bumpGroup(c, 'pensioners', -8); bumpGroup(c, 'workers', -6); return `Подписано соглашение о займе: ${WORLD.crisisLender}.`; } },
       { id: 'austerity', label: 'Жёсткая экономия', hint: 'Все гражданские статьи −8%', apply: (s, c) => { for (const l of BUDGET_LINES) if (l !== 'military') c.eco.budget[l] *= 0.92; for (const g of c.groups) bumpGroup(c, g.id as GroupId, -4); return 'Объявлена программа экономии.'; } },
       { id: 'print', label: 'Поддержать банки эмиссией', hint: 'Кризис смягчён, инфляция вырастет', apply: (s, c) => { c.eco.printing += gdpShare(c, 0.002); return 'ЦБ запускает печатный станок.'; } },
     ],
@@ -294,6 +294,7 @@ export function coup(s: GameState, c: Country): string {
 export function monthlyEvents(s: GameState, c: Country) {
   if (c.faction) return;
   for (const ev of EVENTS) {
+    if (WORLD.eventsOff.includes(ev.id)) continue;
     const key = `${ev.id}:${c.id}`;
     if (s.clock.day - lastEvent(s, key) < ev.cooldown) continue;
     const p = ev.chance(s, c);
@@ -420,7 +421,7 @@ export function monthlyWorld(s: GameState) {
     w.oil = clamp(w.oil * (up ? 1.4 : 0.65), 0.35, 3);
     news(s, 'economic', up ? 'Нефтяной шок: цены взлетели' : 'Обвал цен на нефть', up ? 'Перебои в поставках подняли цены на нефть на 40%. Импортёры несут потери, экспортёры богатеют.' : 'Перепроизводство обрушило цены на нефть на треть. Бюджеты экспортёров под ударом.', { importance: 2 });
   }
-  w.inflation = clamp(0.025 + (w.oil - 1) * 0.01 + w.cycle * 0.005, -0.01, 0.12);
+  w.inflation = clamp(WORLD.inflationTarget + (w.oil - 1) * 0.01 + w.cycle * 0.005, -0.01, 0.12);
   if (prevCycle > -0.45 && w.cycle <= -0.45) news(s, 'economic', 'Мировая экономика входит в рецессию', 'Спрос падает, торговля сокращается; страны с открытой экономикой пострадают сильнее.', { importance: 2 });
   if (prevCycle < 0.45 && w.cycle >= 0.45) news(s, 'economic', 'Мировой экономический подъём', 'Спрос и торговля растут, кредит дешевеет.', { importance: 1 });
 }

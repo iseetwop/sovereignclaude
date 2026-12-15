@@ -6,7 +6,7 @@ import type { ProvinceId, StaticProvince } from '../types';
 import { greatCircleKm } from './projection';
 import { CITIES, cityNameAt } from '../content';
 import { REGIONS } from '../content';
-import { geoByCode } from '../content';
+import { unitName, START_YEAR, eraGeneration } from '../content';
 
 export interface WorldData {
   version: number;
@@ -18,12 +18,12 @@ export interface WorldData {
 }
 
 let world: WorldData | null = null;
-let namesYear = NaN;
+let namesYear = '';
 let names: string[] = [];
 
 export function initWorld(data: WorldData): void {
   world = data;
-  namesYear = NaN;
+  namesYear = '';
 }
 
 export function getWorld(): WorldData {
@@ -47,8 +47,9 @@ const COMPASS = ['север', 'северо-восток', 'восток', 'ю�
  * Имена провинций на год сценария: крупнейший существовавший город, иначе историческая область,
  * иначе «<гео-единица> (<сторона света>)». Дубликаты нумеруются.
  */
-export function provinceNames(year: number): string[] {
-  if (year === namesYear) return names;
+export function provinceNames(year: number = START_YEAR): string[] {
+  const key = `${year}:${eraGeneration()}`;
+  if (key === namesYear) return names;
   const w = getWorld();
   const raw: string[] = [];
   const geoCenter = new Map<string, [number, number, number]>();
@@ -74,7 +75,7 @@ export function provinceNames(year: number): string[] {
       const dLat = p.lat - c[0] / c[2], dLon = p.lon - c[1] / c[2];
       const ang = Math.atan2(dLon, dLat);
       const idx = ((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8;
-      name = `${geoByCode(p.g)?.name ?? p.g} (${COMPASS[idx]})`;
+      name = `${unitName(p.g)} (${COMPASS[idx]})`;
     }
     raw.push(name);
   }
@@ -84,7 +85,7 @@ export function provinceNames(year: number): string[] {
     seen.set(n, k + 1);
     return k === 0 ? n : `${n}${ROMAN[Math.min(k, 9)] || ` ${k + 1}`}`;
   });
-  namesYear = year;
+  namesYear = key;
   return names;
 }
 

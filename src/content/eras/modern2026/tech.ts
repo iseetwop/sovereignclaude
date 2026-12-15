@@ -3,37 +3,12 @@
  * Стоимость — в млрд $ при эффективности науки 1.0; срок — минимальный при полном финансировании.
  */
 
-export interface TechEffects {
-  growth?: number;
-  health?: number;
-  /** множитель качества армии */
-  military?: number;
-  /** к эффективности науки */
-  research?: number;
-  /** к собираемости налогов */
-  collection?: number;
-  /** к продовольственной обеспеченности */
-  food?: number;
-  /** к флоту */
-  navy?: number;
-  /** снижает потери от старения населения */
-  aging?: number;
-}
+import type { TechDef } from '../types';
+export type { TechDef, TechEffects } from '../types';
 
-export interface TechDef {
-  id: string;
-  name: string;
-  desc: string;
-  field: 'digital' | 'energy' | 'bio' | 'military' | 'space' | 'industry';
-  cost: number;
-  years: number;
-  requires: string[];
-  effects: TechEffects;
-  /** минимальный ВВП на душу ($), при котором технология считается освоенной на старте */
-  knownAt?: number;
-  /** особые последствия (санкции и т. п.) обрабатываются в системе науки */
-  special?: 'nuclear';
-}
+export const TECH_FIELDS: Record<string, string> = {
+  digital: 'Цифровые технологии', energy: 'Энергетика', bio: 'Биотехнологии', military: 'Военные технологии', space: 'Космос', industry: 'Промышленность',
+};
 
 export const STAGES = ['Гипотеза', 'Эксперимент', 'Прототип', 'Опытный образец', 'Производство', 'Массовое применение'];
 

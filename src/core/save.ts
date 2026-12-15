@@ -28,6 +28,12 @@ const MIGRATIONS: Record<number, (raw: any) => any> = {
     raw.settings.pauseOnImportant = false;
     return raw;
   },
+  // v3 → v4 (2.0.0-alpha.3): колонии — отдельный тип владения (не входят в ВВП и население метрополии).
+  // В эпохе 2026 несамостоятельные территории остаются частью экономики владельца, как и раньше.
+  3: (raw) => {
+    if ((raw.meta?.era?.id ?? 'modern2026') === 'modern2026') for (const p of raw.provinces ?? []) p.colony = false;
+    return raw;
+  },
 };
 
 export function loadSave(text: string): LoadResult {

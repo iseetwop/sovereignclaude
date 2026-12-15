@@ -13,7 +13,13 @@ export function world() {
   }
 }
 export const ALL_MODULES = ['treasury_credit', 'cities_trade', 'laws_justice'];
+/** Кампания эпохи 2026 (большинство проверок ядра написано на её данных). */
 export function game(country = 'DEU', seed = 7, modules = ALL_MODULES): GameState {
   world();
-  return newGame({ country, mode: 'realistic', seed, modules });
+  return newGame({ country, mode: 'realistic', seed, modules, era: 'modern2026' });
+}
+/** Кампания эпохи 1936. */
+export function game1936(country = 'DEU', seed = 7, modules = ALL_MODULES): GameState {
+  world();
+  return newGame({ country, mode: 'realistic', seed, modules, era: 'era1936' });
 }

@@ -120,20 +120,22 @@ describe('ход', () => {
     expect(s.news.some((n) => n.title.startsWith('По поручению'))).toBe(true);
   });
 
-  it('сохранение версии 2 загружается: эпоха, шаг по обстановке, пустые сводки', () => {
+  it('сохранение версии 2 загружается: эпоха, шаг по обстановке, пустые сводки, колонии 2026 г. в экономике владельца', () => {
     const s = game('DEU', 18);
     const raw = JSON.parse(serialize(s));
     raw.v = 2;
+    raw.provinces[0].colony = true;
     delete raw.meta.era; delete raw.clock.auto; delete raw.turns; delete raw.player.delegation.autoDiplomacy;
     raw.settings.pauseOnImportant = true;
     const r = loadSave(JSON.stringify(raw));
     expect(r.errors).toEqual([]);
-    expect(r.state?.v).toBe(3);
+    expect(r.state?.v).toBe(4);
     expect(r.state?.meta.era.id).toBe('modern2026');
+    expect(r.state?.provinces.some((p) => p.colony)).toBe(false);
     expect(r.state?.clock.auto).toBe(true);
     expect(r.state?.turns).toEqual([]);
     expect(r.state?.settings.pauseOnImportant).toBe(false);
-    expect(r.warnings.some((w) => w.includes('версии 3'))).toBe(true);
+    expect(r.warnings.some((w) => w.includes('версии 4'))).toBe(true);
   });
 
   it('распоряжения дают видимые последствия в сводках ходов', () => {

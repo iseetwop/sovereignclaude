@@ -8,37 +8,8 @@
  * происхождения: сводные оценки МВФ/ООН/IISS, округлены; в игре помечаются как «оценка».
  */
 
-export type MacroRegion =
-  | 'weur' | 'neur' | 'seur' | 'ceur' | 'eeur' | 'sib' | 'cauc' | 'anat' | 'levant' | 'iran'
-  | 'arab' | 'egypt' | 'maghreb' | 'casia' | 'sasia' | 'china' | 'mongolia' | 'korea' | 'japan'
-  | 'seasia' | 'wafr' | 'eafr' | 'cafr' | 'safr' | 'nam' | 'mesoam' | 'carib' | 'andes' | 'soam' | 'oce';
-
-export type GovForm =
-  | 'absmon' | 'constmon' | 'feudal' | 'imperial' | 'pres' | 'parl' | 'onepart' | 'junta'
-  | 'theocracy' | 'oligarchic' | 'tribal' | 'provisional';
-
-export type Regime = 'dem' | 'hyb' | 'aut';
-
-export interface GeoDef {
-  /** Ключ объекта в world-atlas (английское имя) */
-  key: string;
-  code: string;
-  name: string;
-  region: MacroRegion;
-  /** население 2026, млн */
-  pop: number;
-  /** номинальный ВВП 2026, млрд $ */
-  gdp: number;
-  gov: GovForm;
-  regime: Regime;
-  /** вооружённые силы, тыс. чел. */
-  mil: number;
-  /** владелец в 2026 г. для несамостоятельных территорий */
-  owner?: string;
-  capital?: string;
-  culture: string;
-  religion: string;
-}
+import type { MacroRegion, GovForm, Regime, GeoDef } from '../types';
+export type { MacroRegion, GovForm, Regime, GeoDef } from '../types';
 
 type Row = [string, string, string, MacroRegion, number, number, GovForm, Regime, number, string, string, string, string];
 
@@ -304,6 +275,7 @@ export const geoByKey = (key: string): GeoDef | undefined => byKey.get(key);
 export const geoByCode = (code: string): GeoDef | undefined => byCode.get(code);
 export const allGeoCodes = (): string[] => [...byCode.keys()].sort();
 export const allGeo = (): GeoDef[] => [...byCode.values()];
+export const unitName = (code: string): string => byCode.get(code)?.name ?? code;
 
 /** Справочник культур: группа нужна для дипломатического сродства и сепаратизма. */
 export const CULTURE_GROUP: Record<string, string> = {

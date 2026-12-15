@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { store, useStore } from '../store';
 import { Stat, Slider, Factors, LineChart, Tabs } from '../components/widgets';
-import { money, pct, signedPct } from '../../core/format';
+import { money, pct, signedPct, fromShown } from '../../core/format';
 import {
   BUDGET_LINES, BUDGET_NAMES, REV_NAMES, EXP_NAMES, annualFlows, growthFactors, rateFactors, inflationFactors, marketAccess, monthLabel, collectionRate,
 } from '../../core/systems/economy';
@@ -68,8 +68,8 @@ export function Economy() {
             {!acc.ok && <p className="neg small">Рынок закрыт: {acc.reason}.</p>}
             <div className="row wrap">
               <label className="row small">Сумма, млрд $ <input type="number" min="0" step="1" value={amount} onChange={(ev) => setAmount(ev.target.value)} style={{ width: 110 }} /></label>
-              <button className="btn" disabled={!acc.ok} onClick={() => store.act({ type: 'borrow', amount: Number(amount) })}>Разместить облигации</button>
-              <button className="btn" onClick={() => store.act({ type: 'repay', amount: Number(amount) })}>Погасить долг</button>
+              <button className="btn" disabled={!acc.ok} onClick={() => store.act({ type: 'borrow', amount: fromShown(Number(amount)) })}>Разместить облигации</button>
+              <button className="btn" onClick={() => store.act({ type: 'repay', amount: fromShown(Number(amount)) })}>Погасить долг</button>
             </div>
             <Slider label="Денежная эмиссия на нужды бюджета" value={e.printing} min={0} max={Math.max(0.1, e.gdp * 0.01)} step={Math.max(0.001, e.gdp * 0.0001)} format={(v) => `${money(v)} в месяц`} onCommit={(v) => store.act({ type: 'set_printing', value: v })} />
             {c.laws.cbank === 'independent' && <p className="tiny warn">Центробанк независим: эмиссия вопреки ему повышает премию за риск.</p>}

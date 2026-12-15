@@ -1,13 +1,37 @@
 import { useState } from 'react';
 import { store, useStore } from '../store';
 import { Stat, LineChart, Factors, CertaintyTag } from '../components/widgets';
-import { money, people, pct, men, signedPct } from '../../core/format';
-import { gdpPerCapita, growthFactors } from '../../core/systems/economy';
-import { warsOf, sideOf, ownedProvs } from '../../core/state';
+import { money, people, pct, men, signedPct, perCapita } from '../../core/format';
+import { gdpPerCapita, growthFactors, colonyFlows } from '../../core/systems/economy';
+import { warsOf, sideOf, ownedProvs, colonyProvs } from '../../core/state';
+import { colonialUnrest } from '../../core/systems/politics';
+import { loyaltyFactors, OVERLORD_KIND } from '../../core/systems/diplomacy';
+import type { Country, GameState } from '../../core/types';
 import { menUnderArms } from '../../core/systems/military';
 import { formatDate, formatMonth } from '../../core/calendar';
 import { GOV_NAMES, REGIME_NAMES } from '../names';
 import { provinceNames } from '../../core/map/world';
+
+/** Колонии, протектораты и подмандатные территории: отдельное хозяйство, доход метрополии, национальные движения. */
+function Colonies({ s, c }: { s: GameState; c: Country }) {
+  const ids = colonyProvs(s, c.id);
+  if (!ids.length) return null;
+  const pop = ids.reduce((a, i) => a + s.provinces[i].pop, 0);
+  const f = colonyFlows(s, c);
+  const unrest = colonialUnrest(s, c);
+  return (
+    <div className="card">
+      <h3>Колонии и подмандатные территории</h3>
+      <div className="stats">
+        <Stat label="Население" value={people(pop)} sub={`провинций: ${ids.length}`} />
+        <Stat label="Выпуск" value={money(f.gdp)} sub="в год, вне ВВП метрополии" />
+        <Stat label="Доход казны" value={money(f.rev - f.exp)} sub={`${money(f.rev)} доходов − ${money(f.exp)} управления`} />
+        <Stat label="Национальные движения" value={pct(unrest, 0)} tone={unrest > 0.5 ? 'neg' : unrest > 0.3 ? 'warn' : undefined} sub="сила в среднем" />
+      </div>
+      <div className="tiny dim">Доход — около 1% выпуска колоний (оценка по британской Индии 1930-х годов); его меняет закон о колониальном управлении.</div>
+    </div>
+  );
+}
 
 export function Overview() {
   const st = useStore();
@@ -18,10 +42,10 @@ export function Overview() {
   return (
     <div className="col">
       <div className="small muted">
-        {c.ruler.title} · {GOV_NAMES[c.gov]} · {REGIME_NAMES[c.regime]} <CertaintyTag c={c.origin.certainty} />
+        {c.ruler.title}{c.ruler.name ? `: ${c.ruler.name}` : ''} · {GOV_NAMES[c.gov]} · {REGIME_NAMES[c.regime]} <CertaintyTag c={c.origin.certainty} />
       </div>
       <div className="stats">
-        <Stat label="ВВП" value={money(c.eco.gdp)} sub={`${Math.round(gdpPerCapita(c)).toLocaleString('ru-RU')} $ на душу`} />
+        <Stat label="ВВП" value={money(c.eco.gdp)} sub={`${perCapita(gdpPerCapita(c))} на душу`} />
         <Stat label="Рост" value={signedPct(c.eco.growth, 1)} tone={c.eco.growth < 0 ? 'neg' : 'pos'} sub="реальный, в год" />
         <Stat label="Население" value={people(c.demo.total)} sub={`${signedPct(c.demo.growth, 2)} в год`} />
         <Stat label="Казна" value={money(c.eco.treasury)} tone={c.eco.arrears > 0 ? 'neg' : undefined} sub={c.eco.arrears > 0 ? `просрочка ${money(c.eco.arrears)}` : undefined} />
@@ -32,6 +56,14 @@ export function Overview() {
         <Stat label="Аппарат" value={`${Math.round(c.adminLoad)} / ${Math.round(c.adminCap)}`} tone={c.adminLoad > c.adminCap ? 'warn' : undefined} sub={c.adminLoad > c.adminCap ? 'перегружен' : 'нагрузка / ёмкость'} />
       </div>
       <Factors title="Почему такой рост экономики?" factors={growthFactors(s, c)} format={(v) => signedPct(v, 2)} />
+      <Colonies s={s} c={c} />
+      {c.overlord && s.countries[c.overlord.id] && (
+        <div className="card">
+          <h3>Зависимость</h3>
+          <div className="small">{OVERLORD_KIND[c.overlord.kind]}: {s.countries[c.overlord.id].name}. Лояльность — <b className="num">{Math.round(c.overlord.loyalty)}</b> из 100.</div>
+          <Factors title="Почему такая лояльность?" factors={loyaltyFactors(s, c)} format={(v) => (v > 0 ? '+' : '') + v.toFixed(0)} />
+        </div>
+      )}
       {wars.length > 0 && (
         <div className="card">
           <h3>Войны</h3>
@@ -65,7 +97,7 @@ export function Overview() {
 function Capital() {
   const s = useStore().s!;
   const c = s.countries[s.player.country];
-  const names = provinceNames(2026);
+  const names = provinceNames();
   const own = ownedProvs(s, c.id).filter((p) => s.provinces[p].c === c.id).sort((a, b) => s.provinces[b].pop - s.provinces[a].pop);
   const [p, setP] = useState<number>(c.capital);
   return (

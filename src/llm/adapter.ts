@@ -8,7 +8,8 @@ import type { GameState } from '../core/types';
 import type { Action } from '../core/actions';
 import { living } from '../core/state';
 import { POLICIES } from '../core/content';
-import { TECHS } from '../core/content';
+import { TECHS, WORLD } from '../core/content';
+import { fromShown } from '../core/format';
 
 export interface LlmConfig { enabled: boolean; endpoint: string; model: string }
 const KEY = 'sov2:llm';
@@ -35,6 +36,9 @@ function validate(a: any): Action | null {
   if (!a || typeof a.type !== 'string' || !ALLOWED[a.type]) return null;
   const out: any = { type: a.type };
   for (const k of ALLOWED[a.type]) out[k] = a[k];
+  // Суммы приходят в денежной единице эпохи, ядро считает в расчётной
+  if (typeof out.amount === 'number') out.amount = fromShown(out.amount);
+  if (out.type === 'set_printing' && typeof out.value === 'number') out.value = fromShown(out.value);
   return out as Action;
 }
 
@@ -47,7 +51,7 @@ export async function llmInterpret(s: GameState, text: string): Promise<Action[]
   const system = `Ты переводишь распоряжения главы государства в JSON-массив действий игры. Отвечай ТОЛЬКО JSON без пояснений.
 Допустимые действия: ${Object.entries(ALLOWED).map(([k, v]) => `${k}{${v.join(',')}}`).join('; ')}.
 Налоги kind: direct|indirect|tariff, value — доля (0.2 = 20%). Бюджет line: admin|military|infra|education|health|social|research|court, value — доля ВВП.
-Суммы — в млрд долларов. propose.kind: alliance|nap|trade|access|guarantee|embassy.
+Суммы — в млрд долларов ${WORLD.money.note}. propose.kind: alliance|nap|trade|access|guarantee|embassy.
 Страны (код=название): ${countries}
 Законы:\n${laws}
 Технологии: ${techs}

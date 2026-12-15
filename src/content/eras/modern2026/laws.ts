@@ -4,69 +4,8 @@
  * (если он есть) или указ, затем постепенное внедрение, нагружающее государственный аппарат.
  * Отношение групп: −2 (резко против) … +2 (горячо за).
  */
-import type { GroupId } from './groups';
-import type { BudgetLine } from '../../../core/types';
-
-export interface LawEffects {
-  /** к потенциальному росту, в год */
-  growth?: number;
-  /** множитель собираемости налогов (+0.05 = +5%) */
-  collection?: number;
-  /** к стабильности (пункты) и легитимности */
-  stability?: number;
-  legitimacy?: number;
-  /** подавление: снижает радикальность и беспорядки, но злит сторонников свобод */
-  repression?: number;
-  /** доля трудоспособных, доступных для призыва */
-  manpower?: number;
-  /** к рыночной ставке по займам (доля, 0.005 = +0,5 п.п.) */
-  rate?: number;
-  /** к годовому приросту населения от миграции */
-  migration?: number;
-  /** к открытости торговли (доля ВВП) */
-  openness?: number;
-  /** множитель эффективности науки */
-  research?: number;
-  /** к индексу здоровья, в год */
-  health?: number;
-  /** к грамотности/образованности, в год */
-  literacy?: number;
-  /** к беспорядкам в провинциях с другой культурой */
-  minorityUnrest?: number;
-  /** к инфляционным ожиданиям */
-  inflation?: number;
-  /** к пенсионной нагрузке: множитель социальных расходов, необходимых для выполнения закона */
-  pensionCost?: number;
-  /** к безработице */
-  unemployment?: number;
-  /** к ёмкости аппарата (доля) */
-  admin?: number;
-}
-
-export interface LawOption {
-  id: string;
-  name: string;
-  desc: string;
-  effects: LawEffects;
-  stances: Partial<Record<GroupId, number>>;
-  /** закон обещает минимальное финансирование статьи (доля ВВП); при недофинансировании группы, ждущие его, недовольны */
-  requires?: { line: BudgetLine; min: number };
-}
-
-export interface Policy {
-  id: string;
-  name: string;
-  category: 'state' | 'rights' | 'economy' | 'social' | 'security';
-  /** требуется квалифицированное большинство (2/3) */
-  constitutional?: boolean;
-  /** месяцев на полное внедрение */
-  months: number;
-  /** нагрузка на аппарат при внедрении */
-  load: number;
-  options: LawOption[];
-  /** модуль, который добавляет политику (DLC) */
-  module?: string;
-}
+import type { Policy, LawOption } from '../types';
+export type { Policy, LawOption, LawEffects } from '../types';
 
 export const POLICIES: Policy[] = [
   {

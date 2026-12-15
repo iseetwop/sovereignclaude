@@ -1,4 +1,5 @@
 /** Форматирование величин для интерфейса и текстов новостей (русская локаль). */
+import { WORLD } from './content';
 
 const nf = (digits: number) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: digits, minimumFractionDigits: 0 });
 const nf0 = nf(0), nf1 = nf(1), nf2 = nf(2);
@@ -8,9 +9,20 @@ export function num(v: number, digits = 0): string {
   return (digits === 0 ? nf0 : digits === 1 ? nf1 : nf2).format(v);
 }
 
-/** Деньги в расчётной единице «млрд $». */
+/**
+ * Пересчёт денег для показа. Ядро считает в реальных долларах по ценам 2020-х годов; игрок видит
+ * суммы в денежной единице эпохи (для 1936 г. — доллары 1936 г.). До выбора эпохи курс равен 1.
+ */
+export const moneyRate = (): number => WORLD?.money?.rate ?? 1;
+/** Сумма для показа (млрд в единице эпохи). */
+export const toShown = (v: number): number => v * moneyRate();
+/** Сумма, введённая игроком в единице эпохи, — в расчётную. */
+export const fromShown = (v: number): number => v / moneyRate();
+
+/** Деньги в денежной единице эпохи: «млрд $». */
 export function money(v: number): string {
   if (!isFinite(v)) return '—';
+  v = toShown(v);
   const a = Math.abs(v), sg = v < 0 ? '−' : '';
   if (a >= 1000) return `${sg}${nf2.format(a / 1000)} трлн $`;
   if (a >= 10) return `${sg}${nf1.format(a)} млрд $`;
@@ -18,6 +30,13 @@ export function money(v: number): string {
   if (a >= 0.001) return `${sg}${nf0.format(a * 1000)} млн $`;
   if (a === 0) return '0 $';
   return `${sg}${nf0.format(a * 1e6)} тыс. $`;
+}
+
+/** Выпуск на душу в денежной единице эпохи (v — в $ в год). */
+export function perCapita(v: number): string {
+  if (!isFinite(v)) return '—';
+  const x = toShown(v);
+  return `${(x >= 100 ? nf0 : nf1).format(x)} $`;
 }
 
 export function people(v: number): string {
