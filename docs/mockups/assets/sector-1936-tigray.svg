@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 397" width="340" height="397" font-family="Inter, system-ui, sans-serif">
+<title>Северный фронт, январь 1936 г. (условно)</title>
+<defs>
+  <clipPath id="clip"><rect width="340" height="397"/></clipPath>
+  <pattern id="occ" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(45)"><rect width="7" height="7" fill="rgba(208,97,79,0.10)"/><line x1="0" y1="0" x2="0" y2="7" stroke="rgba(208,97,79,0.45)" stroke-width="1.6"/></pattern>
+  <marker id="ah-enemy" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0715e"/></marker>
+  <marker id="ah-plan" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e2c27f"/></marker>
+  <marker id="ah-feint" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9fb6d4"/></marker>
+</defs>
+<rect width="340" height="397" fill="#0e2238"/>
+<g clip-path="url(#clip)">
+<path d="M-68 466.3L408 466.3L408 -69.5L-68 -69.5L-68 466.3Z" fill="#1e2a3d" stroke="#5b7a99" stroke-width="1.1" fill-rule="evenodd"/>
+<path d="M1.8 452.2L-0.8 442.2L-1.5 437.6L-0.3 432.2L3 429.1L12.6 425.7L16.6 423.4L24.4 417.4L27.4 416.2L37.2 415.7L41.6 414.7L45.2 413.1L48.7 409.5L48.3 406.8L46.4 403.5L44.4 392.4L42.3 390.4L38.9 389.7L34.4 388.1L30.4 384.3L29.9 380.5L31.8 376.6L37.9 369.2L46.7 349.6L53.7 338.4L60.3 311.4L62.4 306.7L63.6 302.1L62.4 297.9L62.9 294.9L62.4 283.1L61.5 280.4L57.8 278.7L56.3 274.6L54.6 264.7L51.5 257.8L50.3 253.7L49.8 248.1L49.3 245.9L48 244.1L46.2 242.9L44.3 242.5L43.2 241.3L42.1 233L32.9 220.8L31.3 218L28.8 216.8L14.1 212.6L10.3 210.8L8.6 209.7L-8 196.2L-15.2 188.5L-16.9 187.2L-19.2 186L-23.4 184.4L-27.6 183.9L-29.4 186.3L-29.9 187.6L-31.2 189.5L-33 191.2L-37.6 192.6L-39.8 194.3L-41.5 195.9L-42.7 196.6L-45 197.4L-48.4 200.6L-50.4 201.4L-58.2 201.4" fill="none" stroke="#3f6d96" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M365.6 32.3L327.3 37.1L296.3 23.1L283.2 23.1L244.8 14.7L226.1 20.3M186.1 29.9L169.8 28.3L155.1 4.3L141.2 -6.5L129.8 -6.5L124.1 3.1L82.5 27.5L12.3 40.7L-4 39.9L-16.3 29.9L-52.2 -11.3" fill="none" stroke="#c9c2b0" stroke-width="1.2" stroke-dasharray="5 3" opacity="0.75"/>
+<path d="M-11.3 145.7L68 154.9L136 175.7L181.3 208L208.5 242.7L226.7 270.4L272 272.7L351.3 265.7" fill="none" stroke="#d0614f" stroke-width="9" opacity="0.22" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-11.3 145.7L68 154.9L136 175.7L181.3 208L208.5 242.7L226.7 270.4L272 272.7L351.3 265.7" fill="none" stroke="#e0715e" stroke-width="2.2" stroke-dasharray="10 4" stroke-linejoin="round"/>
+<text x="151.9" y="23.1" fill="#e0a395" font-size="12" font-style="italic" paint-order="stroke" stroke="#0b1220" stroke-width="3">Эритрея — колония Италии</text>
+<text x="11.3" y="129.5" fill="#e0a395" font-size="12" font-style="italic" paint-order="stroke" stroke="#0b1220" stroke-width="3">занято Италией осенью 1935 г.</text>
+<text x="22.7" y="323.4" fill="#9fb6d4" font-size="12" font-style="italic" paint-order="stroke" stroke="#0b1220" stroke-width="3">Эфиопия</text>
+<path d="M231.2 261.1Q239.6 271.3 242.5 284.2" fill="none" stroke="#e0715e" stroke-width="3.2" marker-end="url(#ah-enemy)" stroke-linecap="round"/>
+<path d="M294.7 231.1Q283.8 260.6 260.7 281.9" fill="none" stroke="#e0715e" stroke-width="3.2" marker-end="url(#ah-enemy)" stroke-linecap="round"/>
+<path d="M113.3 261.1Q156.2 234.9 206.3 231.1" fill="none" stroke="#e2c27f" stroke-width="3.2" stroke-dasharray="7 5" marker-end="url(#ah-plan)" stroke-linecap="round"/>
+<text x="120.3" y="273.1" fill="#e2c27f" font-size="12" font-weight="600" paint-order="stroke" stroke="#0b1220" stroke-width="3">Вариант В</text>
+<path d="M260.7 302.7Q267.3 330.4 260.7 358" fill="none" stroke="#9fb6d4" stroke-width="3.2" stroke-dasharray="7 5" marker-end="url(#ah-feint)" stroke-linecap="round"/>
+<text x="267.7" y="296.7" fill="#9fb6d4" font-size="12" font-weight="600" paint-order="stroke" stroke="#0b1220" stroke-width="3">Вариант Б</text>
+<circle cx="231.2" cy="73.9" r="3.2" fill="#e8e1d0" stroke="#0b1220" stroke-width="1.4"/>
+<text x="237.4" y="77.9" fill="#e8e1d0" font-size="12" font-weight="500" paint-order="stroke" stroke="#0b1220" stroke-width="3.2">Адиграт</text>
+<circle cx="61.2" cy="108.6" r="3.2" fill="#e8e1d0" stroke="#0b1220" stroke-width="1.4"/>
+<text x="67.4" y="112.6" fill="#e8e1d0" font-size="12" font-weight="500" paint-order="stroke" stroke="#0b1220" stroke-width="3.2">Аксум</text>
+<circle cx="231.2" cy="254.2" r="3.2" fill="#e8e1d0" stroke="#0b1220" stroke-width="1.4"/>
+<text x="237.4" y="258.2" fill="#e8e1d0" font-size="12" font-weight="500" paint-order="stroke" stroke="#0b1220" stroke-width="3.2">Мэкэле</text>
+<circle cx="100.9" cy="100.6" r="2.8" fill="#e8e1d0" stroke="#0b1220" stroke-width="1.2"/>
+<text x="106.9" y="104.6" fill="#d9d2c1" font-size="11.5" paint-order="stroke" stroke="#0b1220" stroke-width="3">Адуа</text>
+<circle cx="120.1" cy="226.5" r="2.8" fill="#e8e1d0" stroke="#0b1220" stroke-width="1.2"/>
+<text x="126.1" y="230.5" fill="#d9d2c1" font-size="11.5" paint-order="stroke" stroke="#0b1220" stroke-width="3">Абий-Адди</text>
+<circle cx="222.1" cy="143.4" r="2.8" fill="#e8e1d0" stroke="#0b1220" stroke-width="1.2"/>
+<text x="228.1" y="147.4" fill="#d9d2c1" font-size="11.5" paint-order="stroke" stroke="#0b1220" stroke-width="3">Хаузен</text>
+<path d="M244.8 288.4L249.8 296.4L239.8 296.4z" fill="#c9a45c" stroke="#0b1220" stroke-width="1.2"/>
+<text x="250.8" y="297.4" fill="#d9d2c1" font-size="11.5" paint-order="stroke" stroke="#0b1220" stroke-width="3">Амба-Арадам</text>
+<path d="M249.3 369.1L254.3 377.1L244.3 377.1z" fill="#c9a45c" stroke="#0b1220" stroke-width="1.2"/>
+<text x="255.3" y="378.1" fill="#d9d2c1" font-size="11.5" paint-order="stroke" stroke="#0b1220" stroke-width="3">Амба-Алаги</text>
+</g>
+<g transform="translate(14 24)"><rect x="-6" y="-18" width="94" height="28" rx="4" fill="rgba(11,18,32,0.75)"/><line x1="0" y1="0" x2="42.0" y2="0" stroke="#e8e1d0" stroke-width="2"/><line x1="0" y1="-5" x2="0" y2="0" stroke="#e8e1d0" stroke-width="2"/><line x1="42.0" y1="-5" x2="42.0" y2="0" stroke="#e8e1d0" stroke-width="2"/><text x="48.0" y="4" fill="#e8e1d0" font-size="12">20 км</text></g>
+<g transform="translate(126 22)"><path d="M0 -12L6 6L0 2L-6 6z" fill="#e2c27f"/><text x="12" y="4" fill="#e2c27f" font-size="11">С</text></g>
+<text x="332" y="389" fill="#9a937f" font-size="9" text-anchor="end" paint-order="stroke" stroke="#0b1220" stroke-width="3">линия — приблизительно, для макета · Natural Earth</text>
+</svg>

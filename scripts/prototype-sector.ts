@@ -32,11 +32,13 @@ interface Box { lon0: number; lat0: number; lon1: number; lat1: number }
 interface Arrow { from: Pt; to: Pt; kind: 'enemy' | 'plan' | 'feint'; label?: string }
 interface Note { at: Pt; text: string; color?: string }
 /** Населённый пункт, которого нет в Natural Earth 1:10m; координаты приблизительные (для макета). */
-interface Place { name: string; lon: number; lat: number }
+interface Place { name: string; lon: number; lat: number; peak?: boolean }
 interface Opts {
   width: number; arrows: Arrow[]; minPop: number; showLabels: boolean; title: string;
   /** Линия контроля: из провинций игры или по руслу реки Natural Earth (там, где фронт идёт по реке). */
-  control: 'game' | { river: string };
+  control: 'game' | { river: string } | { line: Pt[] };
+  /** Замена современных названий Natural Earth названиями эпохи. */
+  rename?: Record<string, string>;
   notes?: Note[];
   extraPlaces?: Place[];
 }
@@ -168,6 +170,7 @@ function render(box: Box, o: Opts): string {
   out.push(`<path d="${meshPath(borders)}" fill="none" stroke="#c9c2b0" stroke-width="1.2" stroke-dasharray="5 3" opacity="0.75"/>`);
   let frontD = '';
   if (o.control === 'game') frontD = meshPath(front);
+  else if ('line' in o.control) frontD = linePath(o.control.line, ([lon, lat]) => ll(lon, lat));
   else {
     const name = o.control.river;
     for (const f of rivers) {
@@ -201,12 +204,13 @@ function render(box: Box, o: Opts): string {
     const [cx, cy] = ll(lon, lat);
     const r = p.POP_MAX > 700000 ? 5.5 : p.POP_MAX > 250000 ? 4.2 : 3.2;
     out.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#e8e1d0" stroke="#0b1220" stroke-width="1.4"/>`);
-    if (o.showLabels) out.push(`<text x="${(cx + r + 3).toFixed(1)}" y="${(cy + 4).toFixed(1)}" fill="#e8e1d0" font-size="${p.POP_MAX > 700000 ? 14 : 12}" font-weight="${p.POP_MAX > 700000 ? 600 : 500}" paint-order="stroke" stroke="#0b1220" stroke-width="3.2">${p.NAME_RU}</text>`);
+    if (o.showLabels) out.push(`<text x="${(cx + r + 3).toFixed(1)}" y="${(cy + 4).toFixed(1)}" fill="#e8e1d0" font-size="${p.POP_MAX > 700000 ? 14 : 12}" font-weight="${p.POP_MAX > 700000 ? 600 : 500}" paint-order="stroke" stroke="#0b1220" stroke-width="3.2">${o.rename?.[p.NAME_RU] ?? p.NAME_RU}</text>`);
   }
   for (const p of o.extraPlaces ?? []) {
     if (!inBox(p.lon, p.lat, 0)) continue;
     const [cx, cy] = ll(p.lon, p.lat);
-    out.push(`<circle cx="${cx}" cy="${cy}" r="2.8" fill="#e8e1d0" stroke="#0b1220" stroke-width="1.2"/>`);
+    if (p.peak) out.push(`<path d="M${cx} ${cy - 5}L${cx + 5} ${cy + 3}L${cx - 5} ${cy + 3}z" fill="#c9a45c" stroke="#0b1220" stroke-width="1.2"/>`);
+    else out.push(`<circle cx="${cx}" cy="${cy}" r="2.8" fill="#e8e1d0" stroke="#0b1220" stroke-width="1.2"/>`);
     if (o.showLabels) out.push(`<text x="${(cx + 6).toFixed(1)}" y="${(cy + 4).toFixed(1)}" fill="#d9d2c1" font-size="11.5" paint-order="stroke" stroke="#0b1220" stroke-width="3">${p.name}</text>`);
   }
   out.push(`</g>`);
@@ -218,7 +222,7 @@ function render(box: Box, o: Opts): string {
   const barPx = barKm / kmPerPx;
   out.push(`<g transform="translate(14 24)"><rect x="-6" y="-18" width="${(barPx + 52).toFixed(0)}" height="28" rx="4" fill="rgba(11,18,32,0.75)"/><line x1="0" y1="0" x2="${barPx.toFixed(1)}" y2="0" stroke="#e8e1d0" stroke-width="2"/><line x1="0" y1="-5" x2="0" y2="0" stroke="#e8e1d0" stroke-width="2"/><line x1="${barPx.toFixed(1)}" y1="-5" x2="${barPx.toFixed(1)}" y2="0" stroke="#e8e1d0" stroke-width="2"/><text x="${(barPx + 6).toFixed(1)}" y="4" fill="#e8e1d0" font-size="12">${barKm} км</text></g>`);
   out.push(`<g transform="translate(${(barPx + 84).toFixed(0)} 22)"><path d="M0 -12L6 6L0 2L-6 6z" fill="#e2c27f"/><text x="12" y="4" fill="#e2c27f" font-size="11">С</text></g>`);
-  out.push(`<text x="${W - 8}" y="${H - 8}" fill="#9a937f" font-size="9" text-anchor="end" paint-order="stroke" stroke="#0b1220" stroke-width="3">${o.control === 'game' ? 'линия контроля — по данным игры, условно' : 'линия — по руслу реки'} · Natural Earth</text>`);
+  out.push(`<text x="${W - 8}" y="${H - 8}" fill="#9a937f" font-size="9" text-anchor="end" paint-order="stroke" stroke="#0b1220" stroke-width="3">${o.control === 'game' ? 'линия контроля — по данным игры, условно' : 'line' in o.control ? 'линия — приблизительно, для макета' : 'линия — по руслу реки'} · Natural Earth</text>`);
   out.push('</svg>');
   return out.join('\n');
 }
@@ -261,6 +265,34 @@ writeFileSync(join(outDir, 'sector-episode.svg'), render(
       { from: [33.16, 46.62], to: [33.15, 46.705], kind: 'enemy' },
       { from: [33.02, 46.85], to: [32.95, 46.705], kind: 'plan', label: 'Вариант А' },
       { from: [32.66, 46.8], to: [32.84, 46.73], kind: 'feint', label: 'Резерв' },
+    ],
+  },
+));
+// Эпоха 1936 (макеты 13–14): северный фронт войны Италии и Эфиопии, январь 1936 г.
+// Линия — приблизительная, по общеизвестному положению сторон; уточняется на этапе 2.
+const TIGRAY_1936: Place[] = [
+  { name: 'Адуа', lon: 38.895, lat: 14.165 },
+  { name: 'Абий-Адди', lon: 38.98, lat: 13.62 },
+  { name: 'Хаузен', lon: 39.43, lat: 13.98 },
+  { name: 'Амба-Арадам', lon: 39.53, lat: 13.33, peak: true },
+  { name: 'Амба-Алаги', lon: 39.55, lat: 12.98, peak: true },
+];
+const FRONT_1936: Pt[] = [[38.4, 13.97], [38.75, 13.93], [39.05, 13.84], [39.25, 13.7], [39.37, 13.55], [39.45, 13.43], [39.65, 13.42], [40.0, 13.45]];
+writeFileSync(join(outDir, 'sector-1936-tigray.svg'), render(
+  { lon0: 38.45, lat0: 12.88, lon1: 39.95, lat1: 14.6 },
+  {
+    width: 340, minPop: 30000, showLabels: true, title: 'Северный фронт, январь 1936 г. (условно)',
+    control: { line: FRONT_1936 }, extraPlaces: TIGRAY_1936, rename: { 'Адди-Грат': 'Адиграт' },
+    notes: [
+      { at: [39.12, 14.5], text: 'Эритрея — колония Италии', color: '#e0a395' },
+      { at: [38.5, 14.04], text: 'занято Италией осенью 1935 г.', color: '#e0a395' },
+      { at: [38.55, 13.2], text: 'Эфиопия', color: '#9fb6d4' },
+    ],
+    arrows: [
+      { from: [39.47, 13.47], to: [39.52, 13.37], kind: 'enemy' },
+      { from: [39.75, 13.6], to: [39.6, 13.38], kind: 'enemy' },
+      { from: [38.95, 13.47], to: [39.36, 13.6], kind: 'plan', label: 'Вариант В' },
+      { from: [39.6, 13.29], to: [39.6, 13.05], kind: 'feint', label: 'Вариант Б' },
     ],
   },
 ));
