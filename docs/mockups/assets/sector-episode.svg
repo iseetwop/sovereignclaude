@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 246" width="340" height="246" font-family="Inter, system-ui, sans-serif">
+<title>Эпизод: оборона речного рубежа (условно)</title>
+<defs>
+  <clipPath id="clip"><rect width="340" height="246"/></clipPath>
+  <pattern id="occ" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(45)"><rect width="7" height="7" fill="rgba(208,97,79,0.10)"/><line x1="0" y1="0" x2="0" y2="7" stroke="rgba(208,97,79,0.45)" stroke-width="1.6"/></pattern>
+  <marker id="ah-enemy" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0715e"/></marker>
+  <marker id="ah-plan" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e2c27f"/></marker>
+  <marker id="ah-feint" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9fb6d4"/></marker>
+</defs>
+<rect width="340" height="246" fill="#0e2238"/>
+<g clip-path="url(#clip)">
+<path d="M-127.5 392.4L-121.2 393.4L-110.4 392.5L-98.2 387.1L-99.7 392.5L-101.3 396L-108.9 402.3L-107.4 405L292.6 405.7L295 401.4L302.7 386.2L311.8 377.2L309.5 405.7L467.5 405.7L467.5 -161.1L-127.5 -161.1L-127.5 183.7L-122.7 182.8L-119.6 181.9L-112 174.7L-107.4 172.8L-104.3 173.7L-98.2 182.8L-69.1 197.2L-38.5 193.6L18.1 164.7L28.8 166.5L39.5 161.1L51.7 153.9L62.4 150.3L56.3 159.3L50.2 163.8L44.1 168.3L38 174.7L30.3 178.3L10.4 180.1L2.8 185.5L-27.8 207.1L-38.5 220.6L-30.9 230.5L-43.1 241.4L-58.4 247.7L-76.8 248.6L-95.1 245.9L-118.1 232.3L-127.5 230.6L-127.5 392.4Z" fill="#1e2a3d" stroke="#5b7a99" stroke-width="1.1" fill-rule="evenodd"/>
+<path d="" fill="none" stroke="#3f6d96" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="" fill="none" stroke="#3f6d96" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="" fill="none" stroke="#3f6d96" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="" fill="none" stroke="#3f6d96" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="" fill="none" stroke="#3f6d96" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M61.8 150.1L79 141.6L102 134.3L125.2 131.4L212.5 92.2L215.2 91.8L217.5 92.3L225.1 95.7L236.6 97L246.7 94L279 76.9L285.1 75L291.8 74.3L297.7 74.9L303 76.4L313.2 81.7L324 86.7L335.5 88.8L347.2 88.1L358.4 84.9L370.3 78.7L381.3 70.4L385.5 65.3L388.9 60L392.8 55.3L398.8 51.8" fill="none" stroke="#3f6d96" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="" fill="none" stroke="#3f6d96" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M140.7 -53.2L135.5 -48.4L135.3 -43.8L137.4 -36.4L138.1 -12.8L142.4 -1.5L138.5 8.6L141.6 17.4L139.6 23.8L133.6 30.5L125.7 35.8L121.5 43.1L128.7 66.1L126.3 72.6L118.8 77.4L110.8 84.5L106.1 93L106.9 101L112.4 106.4L126 110.7L133.1 115.5L137 126.1" fill="none" stroke="#3f6d96" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="" fill="none" stroke="#3f6d96" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="" fill="none" stroke="#c9c2b0" stroke-width="1.2" stroke-dasharray="5 3" opacity="0.75"/>
+<path d="M61.8 150.1L79 141.6L102 134.3L125.2 131.4L212.5 92.2L215.2 91.8L217.5 92.3L225.1 95.7L236.6 97L246.7 94L279 76.9L285.1 75L291.8 74.3L297.7 74.9L303 76.4L313.2 81.7L324 86.7L335.5 88.8L347.2 88.1L358.4 84.9L370.3 78.7L381.3 70.4L385.5 65.3L388.9 60L392.8 55.3L398.8 51.8" fill="none" stroke="#d0614f" stroke-width="9" opacity="0.22" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M61.8 150.1L79 141.6L102 134.3L125.2 131.4L212.5 92.2L215.2 91.8L217.5 92.3L225.1 95.7L236.6 97L246.7 94L279 76.9L285.1 75L291.8 74.3L297.7 74.9L303 76.4L313.2 81.7L324 86.7L335.5 88.8L347.2 88.1L358.4 84.9L370.3 78.7L381.3 70.4L385.5 65.3L388.9 60L392.8 55.3L398.8 51.8" fill="none" stroke="#e0715e" stroke-width="2.2" stroke-dasharray="10 4" stroke-linejoin="round"/>
+<text x="153" y="16.1" fill="#9fb6d4" font-size="12" font-style="italic" paint-order="stroke" stroke="#0b1220" stroke-width="3">правый берег — Украина</text>
+<text x="12.7" y="224.6" fill="#e0a395" font-size="12" font-style="italic" paint-order="stroke" stroke="#0b1220" stroke-width="3">левый берег — под контролем России</text>
+<path d="M182.8 187.3Q178.8 161.4 187 136.5" fill="none" stroke="#e0715e" stroke-width="3.2" marker-end="url(#ah-enemy)" stroke-linecap="round"/>
+<text x="189.8" y="199.3" fill="#e0715e" font-size="12" font-weight="600" paint-order="stroke" stroke="#0b1220" stroke-width="3">Противник</text>
+<path d="M280.5 165.9Q272.9 143.7 276.2 120.5" fill="none" stroke="#e0715e" stroke-width="3.2" marker-end="url(#ah-enemy)" stroke-linecap="round"/>
+<path d="M221 42.9Q215.4 85.3 191.2 120.5" fill="none" stroke="#e2c27f" stroke-width="3.2" stroke-dasharray="7 5" marker-end="url(#ah-plan)" stroke-linecap="round"/>
+<text x="228.0" y="36.9" fill="#e2c27f" font-size="12" font-weight="600" paint-order="stroke" stroke="#0b1220" stroke-width="3">Вариант А</text>
+<path d="M68 69.6Q110.8 79.2 144.5 107.1" fill="none" stroke="#9fb6d4" stroke-width="3.2" stroke-dasharray="7 5" marker-end="url(#ah-feint)" stroke-linecap="round"/>
+<text x="75.0" y="63.6" fill="#9fb6d4" font-size="12" font-weight="600" paint-order="stroke" stroke="#0b1220" stroke-width="3">Резерв</text>
+<circle cx="42.8" cy="159.2" r="4.2" fill="#e8e1d0" stroke="#0b1220" stroke-width="1.4"/>
+<text x="50.0" y="163.2" fill="#e8e1d0" font-size="12" font-weight="500" paint-order="stroke" stroke="#0b1220" stroke-width="3.2">Херсон</text>
+</g>
+<g transform="translate(14 24)"><rect x="-6" y="-18" width="108" height="28" rx="4" fill="rgba(11,18,32,0.75)"/><line x1="0" y1="0" x2="55.7" y2="0" stroke="#e8e1d0" stroke-width="2"/><line x1="0" y1="-5" x2="0" y2="0" stroke="#e8e1d0" stroke-width="2"/><line x1="55.7" y1="-5" x2="55.7" y2="0" stroke="#e8e1d0" stroke-width="2"/><text x="61.7" y="4" fill="#e8e1d0" font-size="12">10 км</text></g>
+<g transform="translate(140 22)"><path d="M0 -12L6 6L0 2L-6 6z" fill="#e2c27f"/><text x="12" y="4" fill="#e2c27f" font-size="11">С</text></g>
+<text x="332" y="238" fill="#9a937f" font-size="9" text-anchor="end" paint-order="stroke" stroke="#0b1220" stroke-width="3">линия — по руслу реки · Natural Earth</text>
+</svg>
