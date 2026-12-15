@@ -1,7 +1,7 @@
 {
   "name": "sovereign",
   "private": true,
-  "version": "2.0.0-alpha.1",
+  "version": "2.0.0-alpha.2",
   "description": "SOVEREIGN 2.0 — глобальная стратегия с графическим интерфейсом",
   "type": "module",
   "scripts": {
