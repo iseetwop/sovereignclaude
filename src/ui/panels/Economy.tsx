@@ -5,7 +5,7 @@ import { money, pct, signedPct } from '../../core/format';
 import {
   BUDGET_LINES, BUDGET_NAMES, REV_NAMES, EXP_NAMES, annualFlows, growthFactors, rateFactors, inflationFactors, marketAccess, monthLabel, collectionRate,
 } from '../../core/systems/economy';
-import { TAX_NAMES } from '../../content/params';
+import { TAX_NAMES } from '../../core/content';
 import { formatMonth } from '../../core/calendar';
 import { sum } from '../../core/state';
 

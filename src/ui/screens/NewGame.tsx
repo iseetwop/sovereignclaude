@@ -9,7 +9,7 @@ import { gdpPerCapita } from '../../core/systems/economy';
 import { warsOf, MODE_NAMES, MODE_DESC } from '../../core/state';
 import { GOV_NAMES, REGIME_NAMES } from '../names';
 import type { Mode } from '../../core/types';
-import { geoByCode } from '../../content/geo';
+import { geoByCode } from '../../core/content';
 import { menUnderArms } from '../../core/systems/military';
 
 const FEATURED = ['USA', 'CHN', 'RUS', 'IND', 'DEU', 'GBR', 'FRA', 'JPN', 'BRA', 'TUR', 'UKR', 'IRN', 'SAU', 'POL', 'KAZ', 'ISR', 'EGY', 'NGA', 'IDN', 'MEX'];

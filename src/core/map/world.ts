@@ -4,9 +4,9 @@
  */
 import type { ProvinceId, StaticProvince } from '../types';
 import { greatCircleKm } from './projection';
-import { CITIES, cityNameAt } from '../../content/cities';
-import { REGIONS } from '../../content/regions';
-import { geoByCode } from '../../content/geo';
+import { CITIES, cityNameAt } from '../content';
+import { REGIONS } from '../content';
+import { geoByCode } from '../content';
 
 export interface WorldData {
   version: number;

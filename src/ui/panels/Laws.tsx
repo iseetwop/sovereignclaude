@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { store, useStore } from '../store';
-import { POLICIES, type Policy } from '../../content/laws';
+import { POLICIES, type Policy } from '../../core/content';
 import { voteOnLaw, GROUP_NAME } from '../../core/systems/politics';
 import { moduleActive } from '../../core/modules';
 import { BILL_STAGES, type LJData } from '../../modules/laws_justice';

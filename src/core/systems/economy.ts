@@ -7,10 +7,10 @@
 import type { Country, GameState, LedgerMonth, BudgetLine, ProvinceId } from '../types';
 import {
   WORLD, REVENUE_SHARE, DEFICIT, DEBT, MILSPEND, GROWTH, OTHER_REVENUE, OIL_IMPORT, RATE_ADJ, RESERVE_CURRENCY,
-} from '../../content/params';
-import { lawOption } from '../../content/laws';
-import { TECH } from '../../content/tech';
-import { PROJECT_TYPE } from '../../content/projects';
+} from '../content';
+import { lawOption } from '../content';
+import { TECH } from '../content';
+import { PROJECT_TYPE } from '../content';
 import { clamp, ctrlProvs, ownedProvs, warsOf, treatiesOf, isPlayer, news, nextId, sum } from '../state';
 import { formatMonth, ymdArray, toJDN } from '../calendar';
 import { money, pct } from '../format';
@@ -53,7 +53,7 @@ export function countryGdp(s: GameState, c: Country): number {
 
 export const gdpPerCapita = (c: Country) => (c.eco.gdp * 1e9) / Math.max(1, c.demo.total);
 
-export function lawSum(c: Country, key: keyof import('../../content/laws').LawEffects): number {
+export function lawSum(c: Country, key: keyof import('../content').LawEffects): number {
   let v = 0;
   for (const [pid, oid] of Object.entries(c.laws)) {
     const o = lawOption(pid, oid);
@@ -62,7 +62,7 @@ export function lawSum(c: Country, key: keyof import('../../content/laws').LawEf
   }
   return v;
 }
-export function techSum(c: Country, key: keyof import('../../content/tech').TechEffects): number {
+export function techSum(c: Country, key: keyof import('../content').TechEffects): number {
   let v = 0;
   for (const [tid, lvl] of Object.entries(c.tech.known)) {
     const e = TECH[tid]?.effects[key];

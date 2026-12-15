@@ -6,9 +6,9 @@
  */
 import type { Country, CountryId, GameState, ProvinceId } from '../../core/types';
 import type { ModuleDef, ActionResult } from '../../core/modules';
-import type { MacroRegion } from '../../content/geo';
+import type { MacroRegion } from '../../core/content';
 import { getWorld, prov, provinceNames, mainCity } from '../../core/map/world';
-import { CITIES, cityNameAt } from '../../content/cities';
+import { CITIES, cityNameAt } from '../../core/content';
 import { opennessEff } from '../../core/systems/economy';
 import { addOpinion, news, isPlayer, living, ownedProvs, atWar, nextId, chronicle, clamp } from '../../core/state';
 import { addOrder } from '../../core/actions';

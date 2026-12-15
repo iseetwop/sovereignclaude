@@ -4,9 +4,9 @@
  * ядро проверяет их и записывает в журнал решений.
  */
 import type { BudgetLine, CountryId, GameState, MessageKind, Order, OrderStatus, ProvinceId } from './types';
-import { POLICY, lawOption } from '../content/laws';
-import { TECH } from '../content/tech';
-import { PROJECT_TYPE } from '../content/projects';
+import { POLICY, lawOption } from './content';
+import { TECH } from './content';
+import { PROJECT_TYPE } from './content';
 import { clamp, nextId, news, atWar, warBetween, sideOf, treatyBetween, chronicle, sanctions, relGet, isPlayer } from './state';
 import { borrowMarket, repayMarket, marketAccess, declareDefault, BUDGET_LINES, BUDGET_NAMES, projectCost } from './systems/economy';
 import { voteOnLaw, enactLaw, GROUP_NAME } from './systems/politics';

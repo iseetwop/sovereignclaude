@@ -3,8 +3,8 @@
  * объяснимые решения ИИ, договоры, санкции, посольства, помощь, организации.
  */
 import type { Country, CountryId, DiploMessage, GameState, MessageKind, Treaty, TreatyType } from '../types';
-import { RIVALS_2026, FRIENDS_2026, ORGS_2026 } from '../../content/world2026';
-import { CULTURE_GROUP } from '../../content/geo';
+import { RIVALS, FRIENDS, ORGS, eraGeneration } from '../content';
+import { CULTURE_GROUP } from '../content';
 import {
   clamp, relGet, relMut, addOpinion, addTrust, atWar, warBetween, treatyBetween, sanctions, sameOrg, nextId, news, chronicle,
   isPlayer, warsOf, defensiveAllies, enemiesOf, sideOf, ownedProvs, sum, living, modeFactor,
@@ -21,8 +21,13 @@ const pairMap = (rows: [string, string, number][]) => {
   for (const [a, b, v] of rows) { m.set(`${a}>${b}`, v); m.set(`${b}>${a}`, v); }
   return m;
 };
-const RIVAL = pairMap(RIVALS_2026);
-const FRIEND = pairMap(FRIENDS_2026);
+/** Таблицы соперников и друзей активной эпохи; пересобираются при смене эпохи. */
+let pairsGen = -1;
+let RIVAL = new Map<string, number>(), FRIEND = new Map<string, number>();
+function pairs() {
+  if (pairsGen !== eraGeneration()) { RIVAL = pairMap(RIVALS); FRIEND = pairMap(FRIENDS); pairsGen = eraGeneration(); }
+  return { RIVAL, FRIEND };
+}
 
 export const KIND_NAMES: Record<MessageKind, string> = {
   alliance: 'Оборонительный союз', nap: 'Пакт о ненападении', trade: 'Торговое соглашение', access: 'Право прохода войск',
@@ -42,6 +47,7 @@ export function opinionFactors(s: GameState, a: CountryId, b: CountryId): Factor
   if (!A || !B) return f;
   const war = warBetween(s, a, b);
   if (war) f.push({ label: 'Состояние войны', value: -80 });
+  const { RIVAL, FRIEND } = pairs();
   const rv = RIVAL.get(`${a}>${b}`);
   if (rv && !(A.flags[`reconciled:${b}`])) f.push({ label: 'Историческое соперничество', value: -rv });
   const fr = FRIEND.get(`${a}>${b}`);
@@ -203,7 +209,7 @@ export function evaluate(s: GameState, msg: Pick<DiploMessage, 'kind' | 'from' |
       const min = ops.length ? Math.min(...ops) : 0;
       add('Среднее мнение членов', avg * 0.8);
       if (min < -20) add('Есть член, готовый наложить вето', -40);
-      const def = ORGS_2026.find((o) => o.id === org.id);
+      const def = ORGS.find((o) => o.id === org.id);
       if (org.id === 'eu' || org.id === 'nato') {
         if (A.regime !== 'dem') add('Требование демократического строя', -60);
         if (warsOf(s, from).length) add('Кандидат ведёт войну', -40);

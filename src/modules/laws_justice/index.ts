@@ -8,14 +8,14 @@
  */
 import type { Country, GameState } from '../../core/types';
 import type { ModuleDef, ActionResult } from '../../core/modules';
-import { POLICY, lawOption } from '../../content/laws';
+import { POLICY, lawOption } from '../../core/content';
 import { voteOnLaw, enactLaw, bumpGroup, GROUP_NAME, type VoteResult } from '../../core/systems/politics';
 import { lawSum, spend, type Factor } from '../../core/systems/economy';
 import { addOrder } from '../../core/actions';
 import { nextId, news, chronicle, isPlayer, clamp, sum } from '../../core/state';
 import { rand } from '../../core/rng';
 import { money, pct } from '../../core/format';
-import type { GroupId } from '../../content/groups';
+import type { GroupId } from '../../core/content';
 
 export const BILL_STAGES = ['Внесён', 'Первое чтение', 'Работа в комитете', 'Окончательное чтение', 'Конституционный контроль', 'Подписан'];
 const STAGE_DAYS = [7, 1, 21, 1, 14];

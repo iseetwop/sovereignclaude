@@ -5,7 +5,7 @@
  * Отношение групп: −2 (резко против) … +2 (горячо за).
  */
 import type { GroupId } from './groups';
-import type { BudgetLine } from '../core/types';
+import type { BudgetLine } from '../../../core/types';
 
 export interface LawEffects {
   /** к потенциальному росту, в год */

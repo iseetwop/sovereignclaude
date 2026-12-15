@@ -12,9 +12,9 @@ import * as topoServer from 'topojson-server';
 import * as topoSimplify from 'topojson-simplify';
 import { Delaunay } from 'd3-delaunay';
 import polygonClipping from 'polygon-clipping';
-import { geoByKey, geoByCode, isDroppedGeoKey, type MacroRegion } from '../src/content/geo';
-import { CITIES } from '../src/content/cities';
-import { REGIONS } from '../src/content/regions';
+import { geoByKey, geoByCode, isDroppedGeoKey, type MacroRegion } from '../src/content/eras/modern2026/geo';
+import { CITIES } from '../src/content/eras/modern2026/cities';
+import { REGIONS } from '../src/content/eras/modern2026/regions';
 import { MAP_W, LAT_MAX, LAT_MIN, project, unproject, kmPerUnit } from '../src/core/map/projection';
 import { terrainAt, HABITABILITY, type Terrain } from '../src/content/terrain';
 

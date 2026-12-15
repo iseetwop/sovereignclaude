@@ -9,7 +9,7 @@ import { armyPower, findPath, militaryStrength, recruit, armiesOf, canEnter, hos
 import { opinion, sendMessage, neighbors, imposeSanctions, liftSanctions, improveRelations, evaluate } from './diplomacy';
 import { declareWar, peaceAcceptance, demandableProvinces, peaceSummary, type PeaceTerms } from './war';
 import { startResearch, canResearch, startProject, availableTechs } from './development';
-import { TECHS } from '../../content/tech';
+import { TECHS } from '../content';
 import { prov } from '../map/world';
 import { rand, chance } from '../rng';
 import { DEFENSE_BONUS } from '../../content/terrain';

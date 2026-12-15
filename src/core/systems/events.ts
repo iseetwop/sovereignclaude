@@ -4,8 +4,8 @@
  * Также: мировая конъюнктура (нефть, цикл) и восстания.
  */
 import type { Country, CountryId, Decision, GameState, NewsRubric, ProvinceId } from '../types';
-import { geoByCode } from '../../content/geo';
-import { CULTURE_NAME } from '../../content/geo';
+import { geoByCode } from '../content';
+import { CULTURE_NAME } from '../content';
 import { prov, provinceNames } from '../map/world';
 import { rand, chance, weighted } from '../rng';
 import {
@@ -18,7 +18,7 @@ import { declareWar } from './war';
 import { opinion, neighbors } from './diplomacy';
 import { money, people, pct } from '../format';
 import { militaryQualityCap } from './military';
-import type { GroupId } from '../../content/groups';
+import type { GroupId } from '../content';
 
 const group = (c: Country, id: string) => c.groups.find((g) => g.id === id)!;
 const SEISMIC = new Set(['japan', 'anat', 'iran', 'andes', 'mesoam', 'seasia', 'cauc', 'levant', 'casia', 'oce']);

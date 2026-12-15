@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { store, useStore } from '../store';
 import { Bar } from '../components/widgets';
-import { PROJECT_TYPES, PROJECT_TYPE } from '../../content/projects';
+import { PROJECT_TYPES, PROJECT_TYPE } from '../../core/content';
 import { projectStage, canStartProject } from '../../core/systems/development';
 import { projectCost } from '../../core/systems/economy';
 import { ownedProvs } from '../../core/state';

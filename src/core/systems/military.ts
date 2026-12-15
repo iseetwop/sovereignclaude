@@ -3,7 +3,7 @@
  * Флот абстрактен (боевая мощь), он открывает морские переходы и ведёт блокаду.
  */
 import type { Army, Country, CountryId, GameState, ProvinceId, War } from '../types';
-import { WORLD } from '../../content/params';
+import { WORLD } from '../content';
 import { MOVE_COST, DEFENSE_BONUS } from '../../content/terrain';
 import { prov, provDistance, provinceNames } from '../map/world';
 import {

@@ -6,7 +6,7 @@ import { warsOf, sideOf, ownedProvs } from '../../core/state';
 import { men, money, pct, people } from '../../core/format';
 import { provinceNames } from '../../core/map/world';
 import { ARMY_STATUS } from '../names';
-import { WORLD } from '../../content/params';
+import { WORLD } from '../../core/content';
 import { demandableProvinces, peaceAcceptance, PEACE_NAMES, type PeaceKind, type PeaceTerms } from '../../core/systems/war';
 import { formatDate } from '../../core/calendar';
 import { gdpPerCapita } from '../../core/systems/economy';

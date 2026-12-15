@@ -25,6 +25,7 @@ import { initWorld, getWorld } from '../src/core/map/world';
 import { project, kmPerUnit } from '../src/core/map/projection';
 import { newGame } from '../src/core/scenario';
 import '../src/modules';
+import '../src/content/eras';
 import type { GameState } from '../src/core/types';
 
 type Pt = [number, number];

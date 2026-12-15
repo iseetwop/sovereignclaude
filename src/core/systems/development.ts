@@ -3,8 +3,8 @@
  * Наука идёт этапами и стоит денег; проекты строятся месяцами и действуют только после ввода.
  */
 import type { Country, GameState, Project, ProvinceId, ResearchProgram } from '../types';
-import { TECH, TECHS, STAGES } from '../../content/tech';
-import { PROJECT_TYPE } from '../../content/projects';
+import { TECH, TECHS, STAGES } from '../content';
+import { PROJECT_TYPE } from '../content';
 import { clamp, nextId, news, chronicle, isPlayer, living, ownedProvs, addOpinion, modeFactor } from '../state';
 import { lawSum, techSum, projectCost } from './economy';
 import { adminEfficiency } from './politics';

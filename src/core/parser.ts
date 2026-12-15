@@ -5,9 +5,9 @@
  */
 import type { GameState, BudgetLine, MessageKind } from './types';
 import type { Action } from './actions';
-import { POLICIES } from '../content/laws';
-import { TECHS } from '../content/tech';
-import { PROJECT_TYPES } from '../content/projects';
+import { POLICIES } from './content';
+import { TECHS } from './content';
+import { PROJECT_TYPES } from './content';
 import { provinceNames } from './map/world';
 import { living, warsOf, sideOf } from './state';
 

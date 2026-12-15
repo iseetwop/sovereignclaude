@@ -7,8 +7,8 @@
 import type { GameState } from '../core/types';
 import type { Action } from '../core/actions';
 import { living } from '../core/state';
-import { POLICIES } from '../content/laws';
-import { TECHS } from '../content/tech';
+import { POLICIES } from '../core/content';
+import { TECHS } from '../core/content';
 
 export interface LlmConfig { enabled: boolean; endpoint: string; model: string }
 const KEY = 'sov2:llm';

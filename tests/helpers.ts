@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { initWorld } from '../src/core/map/world';
 import '../src/modules';
+import '../src/content/eras';
 import { newGame } from '../src/core/scenario';
 import type { GameState } from '../src/core/types';
 

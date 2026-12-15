@@ -3,7 +3,7 @@ import { Stat, Factors, LineChart, Bar } from '../components/widgets';
 import { people, pct, signedPct, men } from '../../core/format';
 import { birthFactors, deathRates, manpowerPool } from '../../core/systems/population';
 import { ownedProvs } from '../../core/state';
-import { CULTURE_NAME } from '../../content/geo';
+import { CULTURE_NAME } from '../../core/content';
 import { formatMonth } from '../../core/calendar';
 
 export function Population() {

@@ -1,6 +1,6 @@
 import { store, useStore } from '../store';
 import { Slider, Bar, Stat } from '../components/widgets';
-import { TECHS, TECH, STAGES } from '../../content/tech';
+import { TECHS, TECH, STAGES } from '../../core/content';
 import { canResearch, techCost, researchEfficiency, stageName } from '../../core/systems/development';
 import { money, pct } from '../../core/format';
 

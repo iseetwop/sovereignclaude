@@ -4,10 +4,10 @@
  * Ограничения — естественные (деньги, кадры, голоса, недовольство), без «очков влияния».
  */
 import type { Country, GameState, Group } from '../types';
-import { GROUPS, GROUP_IDS, type GroupId } from '../../content/groups';
-import { POLICY, lawOption, POLICIES } from '../../content/laws';
-import { RULER_TITLE } from '../../content/params';
-import { CULTURE_GROUP } from '../../content/geo';
+import { GROUPS, GROUP_IDS, type GroupId } from '../content';
+import { POLICY, lawOption, POLICIES } from '../content';
+import { RULER_TITLE } from '../content';
+import { CULTURE_GROUP } from '../content';
 import { prov } from '../map/world';
 import { clamp, ctrlProvs, ownedProvs, warsOf, isPlayer, news, chronicle, sum, modeFactor } from '../state';
 import { lawSum, gdpPerCapita, BUDGET_LINES, BUDGET_NAMES, occupiedShare, type Factor } from './economy';

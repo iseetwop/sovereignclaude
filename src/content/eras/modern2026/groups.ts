@@ -2,7 +2,7 @@
  * Группы интересов мира 2026 г. Группа — это не партия, а слой общества с общими интересами.
  * Отношение группы к политике складывается из объяснимых факторов (см. core/systems/politics.ts).
  */
-import type { BudgetLine } from '../core/types';
+import type { BudgetLine } from '../../../core/types';
 
 export type GroupId = 'business' | 'workers' | 'specialists' | 'pensioners' | 'youth' | 'rural' | 'security' | 'clergy' | 'officials';
 

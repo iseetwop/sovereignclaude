@@ -3,8 +3,8 @@
  * здоровье, образованность, урбанизация, продовольствие. Расчёт ежемесячный.
  */
 import type { Country, GameState } from '../types';
-import { MODERN_DEMOGRAPHY } from '../../content/params';
-import { geoByCode } from '../../content/geo';
+import { MODERN_DEMOGRAPHY } from '../content';
+import { geoByCode } from '../content';
 import { clamp, ownedProvs, warsOf } from '../state';
 import { lawSum, techSum, gdpPerCapita, type Factor } from './economy';
 

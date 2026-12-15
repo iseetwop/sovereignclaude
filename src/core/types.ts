@@ -3,7 +3,7 @@
  * оно же и есть сохранение (формат SOVEREIGN, версия SAVE_VERSION).
  * Все даты внутри — юлианский день (целое число, см. calendar.ts).
  */
-import type { GovForm, Regime, MacroRegion } from '../content/geo';
+import type { GovForm, Regime, MacroRegion } from './content';
 import type { Terrain } from '../content/terrain';
 
 export type CountryId = string;
@@ -423,7 +423,7 @@ export interface ModuleRecord { version: string; data: any }
 export interface GameState {
   format: 'SOVEREIGN';
   v: number;
-  meta: { engine: string; map: number; scenario: string; seed: number; created: string; unit: string };
+  meta: { engine: string; map: number; scenario: string; seed: number; created: string; unit: string; era: { id: string; version: string } };
   /** настройки кампании, задаваемые игроком */
   settings: { pauseOnImportant: boolean; pauseOnDecisions: boolean };
   campaign: { id: string; branch: string; rev: number; mode: Mode; origin: { scenario: string; startDay: Day; note: string } };

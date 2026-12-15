@@ -1,7 +1,7 @@
 import { useStore } from '../store';
 import { Stat, Factors, Bar } from '../components/widgets';
 import { approvalFactors, stabilityFactors, legitimacyFactors, adminLoad, GROUP_NAME } from '../../core/systems/politics';
-import { GROUPS, type GroupId } from '../../content/groups';
+import { GROUPS, type GroupId } from '../../core/content';
 import { pct, signed } from '../../core/format';
 import { formatDate } from '../../core/calendar';
 import { GOV_NAMES, REGIME_NAMES } from '../names';
