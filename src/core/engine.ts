@@ -1,6 +1,6 @@
 /**
  * Ход времени. Базовый такт — сутки. Ежемесячные расчёты стран разнесены по дням (ai.phase),
- * страна игрока считается первого числа. Время останавливается в точках решения игрока (§4 оригинала).
+ * страна игрока считается первого числа. Ход целиком (шаг, остановки, сводка) — в turn.ts.
  */
 import type { Country, GameState, Decision } from './types';
 import { ymdArray, addStep } from './calendar';
@@ -16,6 +16,7 @@ import { monthlyEvents, monthlyWorld } from './systems/events';
 import { monthlyAI, aiArmies } from './systems/ai';
 import { moduleDaily, moduleMonthly } from './modules';
 import { resolveDecision } from './actions';
+import { urgentPending } from './urgency';
 
 let hooksReady = false;
 export function ensureSetup() {
@@ -29,7 +30,7 @@ export type StopReason = 'decision' | 'important' | 'target' | 'step' | 'limit' 
 /** Один день мира. Возвращает причину остановки (если игроку нужно вмешаться). */
 export function tickDay(s: GameState): StopReason {
   ensureSetup();
-  const pendingBefore = s.pending.filter((d) => d.country === s.player.country).length;
+  const urgentBefore = urgentPending(s).length;
   const newsBefore = s.news.length;
   s.clock.day += 1;
   const [, , dom] = ymdArray(s.clock.day, s.clock.calendar);
@@ -53,8 +54,7 @@ export function tickDay(s: GameState): StopReason {
   s.campaign.rev++;
 
   // Причины остановки
-  const pendingNow = s.pending.filter((d) => d.country === s.player.country).length;
-  if (s.settings.pauseOnDecisions && pendingNow > pendingBefore) return 'decision';
+  if (s.settings.pauseOnDecisions && urgentPending(s).length > urgentBefore) return 'decision';
   if (s.settings.pauseOnImportant) {
     for (let i = newsBefore; i < s.news.length; i++) {
       const n = s.news[i];

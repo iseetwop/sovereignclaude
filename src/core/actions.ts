@@ -25,7 +25,7 @@ export type Action =
   | { type: 'set_printing'; value: number }
   | { type: 'borrow'; amount: number }
   | { type: 'repay'; amount: number }
-  | { type: 'delegation'; key: 'autoBudget' | 'autoBorrow' | 'autoDecisions'; value: boolean }
+  | { type: 'delegation'; key: 'autoBudget' | 'autoBorrow' | 'autoDecisions' | 'autoDiplomacy'; value: boolean }
   | { type: 'change_law'; policy: string; option: string }
   | { type: 'research'; tech: string }
   | { type: 'research_stop'; id: string }
@@ -116,7 +116,7 @@ export function dispatch(s: GameState, a: Action, text?: string): ActionResult {
     }
     case 'delegation': {
       s.player.delegation[a.key] = a.value;
-      const names = { autoBudget: 'бюджет и налоги', autoBorrow: 'покрытие дефицита займами', autoDecisions: 'текущие решения по событиям' };
+      const names = { autoBudget: 'бюджет и налоги', autoBorrow: 'покрытие дефицита займами', autoDecisions: 'обычные решения по событиям', autoDiplomacy: 'ответы на обычные дипломатические предложения' };
       return ok(`Поручено аппарату: ${names[a.key]} — ${a.value ? 'да' : 'нет'}`);
     }
     case 'change_law': return changeLaw(s, a.policy, a.option, text);

@@ -7,6 +7,7 @@ import type { GameState } from './types';
 import { SAVE_VERSION, ENGINE_VERSION } from './state';
 import { checkSaveModules } from './modules';
 import { getWorld } from './map/world';
+import { eraInstalled, useEra } from './content';
 
 export function serialize(s: GameState): string {
   return JSON.stringify(s);
@@ -17,6 +18,16 @@ export interface LoadResult { state: GameState | null; warnings: string[]; error
 /** Миграции: ключ — исходная версия; функция поднимает на одну версию. */
 const MIGRATIONS: Record<number, (raw: any) => any> = {
   // v1 — формат текстовой игры: перенос невозможен без потерь (см. loadSave)
+  // v2 → v3 (2.0.0-alpha.2): ход вместо непрерывного времени, пакеты эпох, сводки ходов, поручение ответов.
+  2: (raw) => {
+    raw.meta.era ??= { id: 'modern2026', version: '1' };
+    raw.clock.auto ??= true;
+    raw.turns ??= [];
+    raw.player.delegation.autoDiplomacy ??= false;
+    // Раньше важные новости останавливали непрерывное время; при ходах они попадают в сводку.
+    raw.settings.pauseOnImportant = false;
+    return raw;
+  },
 };
 
 export function loadSave(text: string): LoadResult {
@@ -43,7 +54,13 @@ export function loadSave(text: string): LoadResult {
     warnings.push(`Сохранение обновлено до версии ${v}.`);
   }
   if (v > SAVE_VERSION) errors.push(`Сохранение создано более новой версией игры (формат ${v}, поддерживается ${SAVE_VERSION}).`);
+  raw.v = v;
   const s = raw as GameState;
+  // Эпоха: пакет должен быть установлен; он становится активным до проверок, зависящих от справочников.
+  const eraId = s.meta?.era?.id;
+  if (!eraId || !eraInstalled(eraId)) return { state: null, warnings, errors: [`Сохранение сделано для эпохи «${eraId ?? 'неизвестной'}», она не установлена.`] };
+  const era = useEra(eraId);
+  if (s.meta.era.version !== era.version) warnings.push(`Данные эпохи «${era.title}» обновились (было ${s.meta.era.version}, стало ${era.version}).`);
   // Целостность
   const need = ['meta', 'clock', 'countries', 'provinces', 'armies', 'wars', 'treaties', 'rng', 'player'];
   for (const k of need) if (!(k in s)) errors.push(`Повреждено сохранение: нет раздела «${k}».`);

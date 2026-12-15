@@ -18,6 +18,7 @@ import { declareWar } from './war';
 import { opinion, neighbors } from './diplomacy';
 import { money, people, pct } from '../format';
 import { militaryQualityCap } from './military';
+import { URGENT_EVENTS } from '../urgency';
 import type { GroupId } from '../content';
 
 const group = (c: Country, id: string) => c.groups.find((g) => g.id === id)!;
@@ -304,7 +305,7 @@ export function monthlyEvents(s: GameState, c: Country) {
     const opts = ev.options(s, c, data);
     const title = ev.title(s, c, data), text = ev.text(s, c, data);
     if (isPlayer(s, c.id)) {
-      if (!opts.length || s.player.delegation.autoDecisions) {
+      if (!opts.length || (s.player.delegation.autoDecisions && !URGENT_EVENTS.has(ev.id))) {
         let result = '';
         if (opts.length) { const pickId = ev.ai(s, c, data) || ev.fallback; result = ' ' + (opts.find((o) => o.id === pickId) ?? opts[0]).apply(s, c, data); }
         news(s, ev.rubric === 'world' ? 'national' : ev.rubric, title, text + result, { scope: c.id, importance: opts.length ? 2 : 1 });

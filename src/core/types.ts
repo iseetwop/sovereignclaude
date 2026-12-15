@@ -5,6 +5,7 @@
  */
 import type { GovForm, Regime, MacroRegion } from './content';
 import type { Terrain } from '../content/terrain';
+import type { TurnRecord } from './turn';
 
 export type CountryId = string;
 export type ProvinceId = number;
@@ -431,13 +432,15 @@ export interface GameState {
     day: Day;
     calendar: Calendar;
     step: { n: number; unit: StepUnit };
+    /** шаг по обстановке: мир — месяц, война — неделя (иначе действует step) */
+    auto: boolean;
     anchor: number | null;
     advance: { target: Day; reason: string } | null;
   };
   rng: [number, number, number, number];
   /** мировая конъюнктура: цена нефти (1 = ~70 $/барр.), фаза мирового цикла (−1..1), долларовая инфляция */
   world: { oil: number; cycle: number; inflation: number };
-  player: { country: CountryId; role: 'state'; delegation: { autoBudget: boolean; autoBorrow: boolean; autoDecisions: boolean } };
+  player: { country: CountryId; role: 'state'; delegation: { autoBudget: boolean; autoBorrow: boolean; autoDecisions: boolean; autoDiplomacy: boolean } };
   countries: Record<CountryId, Country>;
   provinces: ProvinceState[];
   armies: Record<string, Army>;
@@ -449,6 +452,8 @@ export interface GameState {
   projects: Project[];
   orders: Order[];
   pending: Decision[];
+  /** записи последних ходов — основа сводки хода */
+  turns: TurnRecord[];
   news: NewsItem[];
   history: Chronicle[];
   events: Record<string, Day>;

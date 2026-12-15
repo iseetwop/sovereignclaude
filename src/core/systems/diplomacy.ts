@@ -4,6 +4,7 @@
  */
 import type { Country, CountryId, DiploMessage, GameState, MessageKind, Treaty, TreatyType } from '../types';
 import { RIVALS, FRIENDS, ORGS, eraGeneration } from '../content';
+import { URGENT_MESSAGE_KINDS } from '../urgency';
 import { CULTURE_GROUP } from '../content';
 import {
   clamp, relGet, relMut, addOpinion, addTrust, atWar, warBetween, treatyBetween, sanctions, sameOrg, nextId, news, chronicle,
@@ -396,6 +397,16 @@ function applyRejected(s: GameState, m: DiploMessage) {
 /** Игрок — получатель: превращаем послание в решение. */
 function createPlayerDecision(s: GameState, m: DiploMessage) {
   const A = s.countries[m.from];
+  // Поручение (§3 оригинала): обычные предложения аппарат решает сам — той же оценкой, что и ИИ.
+  if (s.player.delegation.autoDiplomacy && !URGENT_MESSAGE_KINDS.has(m.kind)) {
+    const ev = evaluate(s, m);
+    const accepted = ev.score > 0;
+    finishResponse(s, m, accepted, ev.reasons);
+    const why = ev.reasons.slice(0, 3).map((r) => `${r.label} ${r.value > 0 ? '+' : ''}${r.value}`).join('; ');
+    news(s, 'national', `По поручению: ${accepted ? 'принято' : 'отклонено'} предложение страны ${A.name}`,
+      `${KIND_NAMES[m.kind]}. Аппарат решил по вашему поручению${why ? `; соображения: ${why}` : ''}.`, { scope: m.to, importance: 2 });
+    return;
+  }
   const ev = m.kind === 'peace' || m.kind === 'demand_peace' ? peaceEval(s, { ...m, to: m.to }) : evaluate(s, m);
   const adv = ev.reasons.length ? `Советники оценивают предложение так: ${ev.reasons.map((r) => `${r.label} ${r.value > 0 ? '+' : ''}${r.value}`).join('; ')}.` : '';
   let text = '';

@@ -5,8 +5,8 @@
 import type { Country, CountryId, GameState, NewsItem, NewsRubric, ProvinceId, Relation, Certainty, War, Treaty, TreatyType } from './types';
 import { fromJDN } from './calendar';
 
-export const ENGINE_VERSION = '2.0.0-alpha.1';
-export const SAVE_VERSION = 2;
+export const ENGINE_VERSION = '2.0.0-alpha.2';
+export const SAVE_VERSION = 3;
 
 export function nextId(s: GameState, prefix: string): string {
   s.seq += 1;
