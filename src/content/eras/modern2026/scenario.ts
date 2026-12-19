@@ -23,6 +23,7 @@ import { initPolitics, computeGroupShares, computeInfluence, buildLegislature } 
 import { initEconomy, provinceOutput } from '../../../core/systems/economy';
 import { militaryQualityCap, soldierCost, upkeepRequired } from '../../../core/systems/military';
 import { initModules } from '../../../core/modules';
+import { emptyStories } from '../../../core/systems/stories';
 import { createFaction } from '../../../core/systems/events';
 import { assignColors, emptyBudget, computeTradePartners, armyName } from '../common';
 export { computeTradePartners, armyName } from '../common';
@@ -116,7 +117,7 @@ export function buildStart(opts: NewGameOptions): GameState {
     modules: {},
     stats: {},
     seq: 0,
-    mapRev: 1,
+    mapRev: 1, stories: emptyStories(),
   };
 
   // ---------- Провинции ----------

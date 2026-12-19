@@ -10,7 +10,7 @@ import type { EraData, EraPackage } from '../content/eras/types';
 
 export type {
   EraPackage, EraData, GeoDef, GovForm, Regime, MacroRegion, GroupId, GroupDef, Policy, LawOption, LawEffects,
-  TechDef, TechEffects, ProjectType, CityRow, OrgDef, WorldParams,
+  TechDef, TechEffects, ProjectType, CityRow, OrgDef, WorldParams, StoryDef, StoryCtx, StoryStage, StoryOption, StoryRubric, PressDir,
 } from '../content/eras/types';
 
 type D = EraData;
@@ -64,6 +64,10 @@ export let PROJECT_TYPE: D['projects']['PROJECT_TYPE'];
 export let ORGS: D['world']['ORGS'];
 export let RIVALS: D['world']['RIVALS'];
 export let FRIENDS: D['world']['FRIENDS'];
+// ---------- сюжеты и справочники текста ----------
+export let STORIES: D['stories']['STORIES'];
+export let STORY_PRESS: D['stories']['PRESS'];
+export let STORY_TITLES: D['stories']['TITLES'];
 
 function bind(d: D) {
   ({ allGeo, geoByCode, unitName, CULTURE_GROUP, CULTURE_NAME } = d.geo);
@@ -78,6 +82,7 @@ function bind(d: D) {
   ({ STAGES, TECHS, TECH, TECH_FIELDS } = d.tech);
   ({ PROJECT_TYPES, PROJECT_TYPE } = d.projects);
   ({ ORGS, RIVALS, FRIENDS } = d.world);
+  ({ STORIES, PRESS: STORY_PRESS, TITLES: STORY_TITLES } = d.stories);
 }
 
 // ---------- реестр эпох ----------

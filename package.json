@@ -1,7 +1,7 @@
 {
   "name": "sovereign",
   "private": true,
-  "version": "2.0.0-alpha.3",
+  "version": "2.0.0-alpha.4",
   "description": "SOVEREIGN 2.0 — глобальная стратегия с графическим интерфейсом",
   "type": "module",
   "scripts": {
@@ -13,6 +13,9 @@
     "test:watch": "vitest",
     "map:build": "tsx scripts/build-map.ts",
     "sim:bench": "tsx scripts/bench.ts",
+    "sim:stories": "tsx scripts/story-density.ts",
+    "sim:chances": "tsx scripts/story-chances.ts",
+    "sim:world": "tsx scripts/story-world.ts",
     "android:sync": "npm run build && cap sync android",
     "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
     "android:icons": "python3 scripts/make-icons.py"

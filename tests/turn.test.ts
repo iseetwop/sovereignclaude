@@ -5,7 +5,7 @@ import { formatDate, toJDN } from '../src/core/calendar';
 import { dispatch, resolveDecision } from '../src/core/actions';
 import { sendMessage } from '../src/core/systems/diplomacy';
 import { serialize, loadSave } from '../src/core/save';
-import { nextId } from '../src/core/state';
+import { nextId, SAVE_VERSION } from '../src/core/state';
 import type { Decision, GameState } from '../src/core/types';
 
 const day = (y: number, m: number, d: number) => toJDN(y, m, d, 'gregorian');
@@ -129,7 +129,7 @@ describe('ход', () => {
     raw.settings.pauseOnImportant = true;
     const r = loadSave(JSON.stringify(raw));
     expect(r.errors).toEqual([]);
-    expect(r.state?.v).toBe(4);
+    expect(r.state?.v).toBe(SAVE_VERSION);
     expect(r.state?.meta.era.id).toBe('modern2026');
     expect(r.state?.provinces.some((p) => p.colony)).toBe(false);
     expect(r.state?.clock.auto).toBe(true);

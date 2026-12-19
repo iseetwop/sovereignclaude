@@ -5,6 +5,7 @@ import { formatDate } from '../../core/calendar';
 import { ORDER_STATUS } from '../names';
 import { CertaintyTag } from '../components/widgets';
 import { goTarget } from './Cabinet';
+import { TurnStories } from './StoriesView';
 
 export function TurnReport() {
   const st = useStore();
@@ -34,6 +35,8 @@ export function TurnReport() {
       </div>
       {rec.stop && <div className="card alert small">{rec.stop.text}{rec.stop.decision && s.pending.some((d) => d.id === rec.stop!.decision) && <> <button className="btn sm" onClick={() => store.openDecision(rec.stop!.decision!)}>Ответить</button></>}</div>}
       {!rec.stop && <div className="small muted">Ход прошёл полностью.</div>}
+
+      <TurnStories s={s} from={rec.from} to={rec.to} />
 
       <div className="sec">События и результаты распоряжений</div>
       <div className="card">

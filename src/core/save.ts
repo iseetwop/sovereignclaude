@@ -34,6 +34,11 @@ const MIGRATIONS: Record<number, (raw: any) => any> = {
     if ((raw.meta?.era?.id ?? 'modern2026') === 'modern2026') for (const p of raw.provinces ?? []) p.colony = false;
     return raw;
   },
+  // v4 → v5 (2.0.0-alpha.4): сюжеты — цепочки событий с памятью (решение 15).
+  4: (raw) => {
+    raw.stories ??= { active: [], mem: {}, last: {}, later: [], done: [], docs: [], seq: 0 };
+    return raw;
+  },
 };
 
 export function loadSave(text: string): LoadResult {

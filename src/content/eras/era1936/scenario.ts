@@ -21,6 +21,7 @@ import {
 import {
   ORGS_1936, ALLIANCES_1936, NAP_1936, GUARANTEES_1936, CEASEFIRES_1936, SANCTIONS_1936, RIVALS_1936,
   OVERLORDS_1936, UNRECOGNIZED_1936, CLAIMS_1936,
+  STORY_FLAGS_1936,
 } from './world';
 import { GROUP_IDS } from './groups';
 import { POLICIES } from './laws';
@@ -33,6 +34,7 @@ import { initPolitics, computeGroupShares, computeInfluence, buildLegislature } 
 import { initEconomy } from '../../../core/systems/economy';
 import { militaryQualityCap, soldierCost, upkeepRequired } from '../../../core/systems/military';
 import { initModules } from '../../../core/modules';
+import { emptyStories } from '../../../core/systems/stories';
 import { createFaction } from '../../../core/systems/events';
 import { assignColors, emptyBudget, computeTradePartners, armyName } from '../common';
 import { geoByCode as unitDef } from '../modern2026/geo';
@@ -108,7 +110,7 @@ export function buildStart1936(opts: NewGameOptions): GameState {
     world: { oil: 1, cycle: 0, inflation: 0.01 },
     player: { country: opts.country, role: 'state', delegation: { autoBudget: false, autoBorrow: true, autoDecisions: false, autoDiplomacy: false } },
     countries: {}, provinces: [], armies: {}, wars: [], treaties: [], organizations: [], relations: {}, messages: [], projects: [],
-    orders: [], turns: [], pending: [], news: [], history: [], events: {}, modules: {}, stats: {}, seq: 0, mapRev: 1,
+    orders: [], turns: [], pending: [], news: [], history: [], events: {}, modules: {}, stats: {}, seq: 0, mapRev: 1, stories: emptyStories(),
   };
 
   // ---------- Провинции: владелец, население, выпуск ----------
@@ -199,6 +201,7 @@ export function buildStart1936(opts: NewGameOptions): GameState {
     s.countries[a].ai.rivals.push(b);
     s.countries[b].ai.rivals.push(a);
   }
+  for (const [code, flag, value] of STORY_FLAGS_1936) if (code === '*' || s.countries[code]) s.stories.mem[`${code}|${flag}`] = value;
   for (const [sub, over, kind, loyalty] of OVERLORDS_1936) if (s.countries[sub] && s.countries[over]) s.countries[sub].overlord = { id: over, kind, loyalty };
   for (const cl of CLAIMS_1936) {
     const c = s.countries[cl.by];
@@ -263,11 +266,8 @@ export function buildStart1936(opts: NewGameOptions): GameState {
       const w = s.wars[s.wars.length - 1];
       w.start = toJDN(1927, 8, 1, 'gregorian');
       w.name = 'Гражданская война в Китае';
-      // Против советского района в Шэньси действует Северо-Восточная армия (штаб «подавления бандитов» в Сиани)
-      if (s.countries.NEA && !w.defenders.members.includes('NEA')) {
-        w.defenders.members.push('NEA');
-        w.casualties.NEA = { killed: 0, wounded: 0, captured: 0 };
-      }
+      // Северо-Восточная армия (штаб «подавления бандитов» в Сиани) с начала 1936 г. держала с Красной армией
+      // фактическое перемирие: в войну она вступает только по сюжету «Единый фронт», если Нанкин этого добьётся
       s.news = [];
       s.history = [];
     }

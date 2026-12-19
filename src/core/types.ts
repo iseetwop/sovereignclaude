@@ -472,6 +472,8 @@ export interface GameState {
   seq: number;
   /** версия карты владений: растёт при смене владельца/контроля провинции (для перерисовки) */
   mapRev: number;
+  /** сюжеты: идущие цепочки, память, отложенные последствия, журнал документов */
+  stories: StoryState;
 }
 
 export interface StaticProvince {
@@ -490,4 +492,72 @@ export interface StaticProvince {
   regs: number[];
   mr: MacroRegion;
   pop: number;
+}
+
+
+// ---------------------------------------------------------------------------
+// Сюжеты (AGENTS.md, решение 15): цепочки событий с памятью и отложенными последствиями.
+
+/** Вид документа, которым подаётся стадия сюжета (docs/eras/1936/narrative/STYLE.md, §5). */
+export type DocKind = 'газета' | 'хроника' | 'бюллетень' | 'телеграмма' | 'радио' | 'доклад' | 'донесение' | 'нота' | 'прошение' | 'сводка';
+
+export interface StoryRun {
+  uid: string;
+  story: string;
+  country: CountryId;
+  stage: string;
+  /** когда началась текущая стадия (ожидание её условия) */
+  since: Day;
+  /** когда стадию проверить в следующий раз */
+  due: Day;
+  started: Day;
+  /** участники: роль → государство */
+  roles: Record<string, CountryId>;
+  /** переменные сюжета: числа и строки для текста и условий */
+  vars: Record<string, number | string>;
+  /** сделанные выборы */
+  picks: { stage: string; option: string; day: Day; by: 'player' | 'ai' | 'deputy' }[];
+  /** развилка игрока, ожидающая ответа */
+  decision?: string;
+}
+
+export interface StoryLater {
+  uid: string;
+  story: string;
+  country: CountryId;
+  due: Day;
+  key: string;
+  roles: Record<string, CountryId>;
+  vars: Record<string, number | string>;
+}
+
+/** Документ сюжета — то, что видит игрок: стадии своих сюжетов и открытые стадии чужих. */
+export interface StoryDoc {
+  day: Day;
+  country: CountryId;
+  story: string;
+  uid: string;
+  doc: DocKind;
+  source: string;
+  title: string;
+  text: string;
+  /** выбор и его итог (если был) */
+  choice?: string;
+  result?: string;
+  /** документ виден всем (мировая пресса), иначе только своей стране */
+  public: boolean;
+}
+
+export interface StoryState {
+  active: StoryRun[];
+  /** память: «страна|флаг» → значение (флаги цепочек, счётчики) */
+  mem: Record<string, number | string>;
+  /** последний запуск: «сюжет|страна» → день; «сюжет» — для однократных в мире */
+  last: Record<string, Day>;
+  later: StoryLater[];
+  /** завершённые сюжеты (последние) */
+  done: { story: string; country: CountryId; uid: string; start: Day; end: Day; outcome: string; line: string }[];
+  /** журнал документов (последние) */
+  docs: StoryDoc[];
+  seq: number;
 }

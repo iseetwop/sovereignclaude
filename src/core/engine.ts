@@ -13,6 +13,7 @@ import { dailyDiplomacy, monthlyDiplomacy, resolvePlayerMessage } from './system
 import { monthlyWars, setupWarHooks } from './systems/war';
 import { dailyProjects, monthlyResearch } from './systems/development';
 import { monthlyEvents, monthlyWorld } from './systems/events';
+import { monthlyStories, dailyStories } from './systems/stories';
 import { monthlyAI, aiArmies } from './systems/ai';
 import { moduleDaily, moduleMonthly } from './modules';
 import { resolveDecision } from './actions';
@@ -38,6 +39,7 @@ export function tickDay(s: GameState): StopReason {
   dailyDiplomacy(s);
   dailyMilitary(s);
   dailyProjects(s);
+  dailyStories(s);
   moduleDaily(s);
 
   if (dom === 1) {
@@ -76,6 +78,7 @@ function monthlyCountry(s: GameState, c: Country) {
   monthlyResearch(s, c);
   moduleMonthly(s, c);
   monthlyEvents(s, c);
+  monthlyStories(s, c);
   monthlyAI(s, c);
   recordStats(s, c);
 }

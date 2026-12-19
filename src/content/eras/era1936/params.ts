@@ -33,8 +33,9 @@ export const WORLD: WorldParams = {
   money: { rate: MONEY_RATE, unit: '$', note: '1936 г.' },
   oilPrice: 1.1,
   crisisLender: 'Лига Наций (заём под международной гарантией)',
-  // Анахронизмы: кибератак в 1936 г. нет
-  eventsOff: ['cyber'],
+  // Анахронизмы: кибератак в 1936 г. нет. Остальные общие события заменены сюжетами эпохи
+  // (stories/events.ts и цепочки): та же причина в состоянии, но подача документами и развилки 1930-х
+  eventsOff: ['cyber', 'strike', 'protests', 'scandal', 'drought', 'epidemic', 'earthquake', 'refugees', 'incident', 'terror', 'harvest', 'coup_plot'],
   // Государства 1930-х тратят меньше: в бедных странах бюджет — 4–8% ВВП
   fiscalFloor: 0.03,
   // Социальное государство только складывается: больше управления и строительства, меньше медицины

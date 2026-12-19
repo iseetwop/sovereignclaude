@@ -15,6 +15,7 @@ import { recruit, disband, orderMove, mergeArmies, splitArmy, setMobilization } 
 import { sendMessage, imposeSanctions, liftSanctions, improveRelations, severRelations, breakTreaty, leaveOrganization, resolvePlayerMessage, KIND_NAMES, TREATY_NAMES } from './systems/diplomacy';
 import { declareWar, peaceSummary, countryWarGoal, type PeaceTerms } from './systems/war';
 import { resolveEventDecision } from './systems/events';
+import { resolveStoryDecision } from './systems/stories';
 import { moduleAction, moduleActive, type ActionResult } from './modules';
 import { money, pct, men as fmtMen } from './format';
 import { provinceNames } from './map/world';
@@ -375,6 +376,8 @@ export function resolveDecision(s: GameState, id: string, option: string, auto: 
   } else if (d.kind.startsWith('module:')) {
     const r = moduleAction(s, 'decide', { decision: d, option });
     result = r?.message ?? '';
+  } else if (d.kind.startsWith('story:')) {
+    result = resolveStoryDecision(s, d, option, auto);
   }
   if (isPlayer(s, d.country)) {
     const o = addOrder(s, 'decision', d.title, `${auto ? 'Срок истёк — принят вариант по умолчанию' : 'Выбрано'}: ${optLabel}`, 'done');

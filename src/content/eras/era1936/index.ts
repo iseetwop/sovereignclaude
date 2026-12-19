@@ -10,6 +10,7 @@ import * as tech from './tech';
 import * as projects from './projects';
 import { ORGS_1936, RIVALS_1936, FRIENDS_1936 } from './world';
 import { buildStart1936, playable1936 } from './scenario';
+import * as stories from './stories';
 
 export const era1936: EraPackage = {
   id: 'era1936',
@@ -23,6 +24,7 @@ export const era1936: EraPackage = {
     geo: { allGeo, geoByCode, unitName, CULTURE_GROUP, CULTURE_NAME },
     cities, regions, params, groups, laws, tech, projects,
     world: { ORGS: ORGS_1936, RIVALS: RIVALS_1936, FRIENDS: FRIENDS_1936 },
+    stories: { STORIES: stories.STORIES, PRESS: stories.PRESS, TITLES: stories.TITLES },
   },
   newGame: buildStart1936,
   playable: playable1936,

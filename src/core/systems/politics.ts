@@ -231,7 +231,7 @@ function weightedUnrest(s: GameState, ids: number[]): number {
 /** Административная ёмкость и нагрузка: перегрузка замедляет всё, но не запрещает. */
 export function adminCapacity(c: Country): number {
   const base = Math.sqrt(Math.max(0.002, c.eco.budget.admin) / 0.04) * 100;
-  return base * (0.7 + 0.3 * c.stability / 100) * (1 + lawSum(c, 'admin')) * (0.8 + 0.4 * c.ruler.skill);
+  return base * (0.7 + 0.3 * c.stability / 100) * (1 + lawSum(c, 'admin')) * (0.8 + 0.4 * c.ruler.skill) * (1 - (c.flags.cadreLoss ?? 0));
 }
 export function adminLoad(s: GameState, c: Country): { total: number; parts: Factor[] } {
   const parts: Factor[] = [];
@@ -318,6 +318,8 @@ export function monthlyPolitics(s: GameState, c: Country) {
     const k = `mod:${g.id}`;
     if (c.flags[k]) { c.flags[k] *= 0.9; if (Math.abs(c.flags[k]) < 0.3) delete c.flags[k]; }
   }
+  // Потерянные кадры (аресты, эмиграция) возвращаются медленно: годы, а не месяцы
+  if (c.flags.cadreLoss) { c.flags.cadreLoss *= 0.98; if (c.flags.cadreLoss < 0.005) delete c.flags.cadreLoss; }
   // Аппарат
   c.adminCap = adminCapacity(c);
   c.adminLoad = adminLoad(s, c).total;
@@ -364,6 +366,9 @@ export function holdElection(s: GameState, c: Country) {
     w += g.share * turnout;
   }
   support /= w;
+  // Сдвиг от предвыборной кампании (сюжет «Выборы»): обещания, союзы, запреты, столкновения
+  support += c.flags.electionSwing ?? 0;
+  c.flags.electionSwing = 0;
   const result = managed ? clamp(60 + (support - 50) * 0.3, 50, 85) : clamp(support + (c.legitimacy - 50) * 0.1, 15, 80);
   const won = managed ? true : result >= 47;
   if (c.legislature) {
@@ -374,6 +379,9 @@ export function holdElection(s: GameState, c: Country) {
     }
     c.legislature.seats = apportion(weights, c.legislature.total);
   }
+  c.flags.electionWon = won ? 1 : 0;
+  c.flags.electionDay = s.clock.day;
+  c.flags.electionResult = result;
   const term = c.id === 'USA' ? 2 : 4;
   c.nextElection = toJDN(y + term, mm, Math.min(dd, 28), s.clock.calendar);
   if (free && !won) {

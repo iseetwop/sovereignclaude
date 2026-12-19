@@ -1,7 +1,7 @@
 /**
  * Снимки макетов экранов (этап 0): docs/mockups/*.html → docs/mockups/png/*.png, ширина 360 px.
  * Вставки в HTML:
- *   <!--nav:ID-->   нижняя навигация с активным разделом (cabinet | state | world | army | more);
+ *   <!--nav:ID-->   нижняя навигация с активным разделом (cabinet | stories | state | world | army | more);
  *   <!--svg:NAME--> содержимое docs/mockups/assets/NAME.svg (строится scripts/prototype-sector.ts).
  * Требует Playwright с Chromium (в проект не входит). Запуск: node scripts/render-mockups.cjs
  */
@@ -15,12 +15,13 @@ fs.mkdirSync(outDir, { recursive: true });
 
 const ICONS = {
   cabinet: '<path d="M4 13l2-8h12l2 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>',
+  stories: '<path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/>',
   state: '<path d="M3 9l9-5 9 5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',
   world: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/>',
   army: '<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/>',
   more: '<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>',
 };
-const NAMES = { cabinet: 'Кабинет', state: 'Государство', world: 'Мир', army: 'Армия', more: 'Ещё' };
+const NAMES = { cabinet: 'Кабинет', stories: 'Сюжеты', state: 'Государство', world: 'Мир', army: 'Армия', more: 'Ещё' };
 const nav = (active) =>
   '<nav class="nav">' +
   Object.keys(ICONS).map((id) =>

@@ -11,7 +11,8 @@ import { beginTurn, runTurn, finishTurn, interruptTurn, canStartTurn, planTurn, 
 import { autosave } from './saves';
 
 export type Screen = 'loading' | 'menu' | 'newgame' | 'game';
-export type View = 'cabinet' | 'report' | 'state' | 'world' | 'army' | 'more';
+export type View = 'cabinet' | 'report' | 'stories' | 'state' | 'world' | 'army' | 'more';
+export type StoriesTab = 'active' | 'docs' | 'world' | 'done';
 export type StateTab = 'overview' | 'economy' | 'treasury' | 'population' | 'politics' | 'laws' | 'justice' | 'projects' | 'tech' | 'cities';
 export type WorldTab = 'countries' | 'orgs';
 export type MoreTab = 'chancellery' | 'chronicle' | 'news' | 'journal' | 'settings' | 'saves';
@@ -36,6 +37,7 @@ class Store {
   stateTab: StateTab = 'overview';
   worldTab: WorldTab = 'countries';
   moreTab: MoreTab = 'chancellery';
+  storiesTab: StoriesTab = 'active';
   selCountry: string | null = null;
   /** номер хода в сводке (null — последний) */
   reportN: number | null = null;
@@ -88,6 +90,7 @@ class Store {
   }
   goState(tab: StateTab) { this.stateTab = tab; this.go('state'); }
   goMore(tab: MoreTab) { this.moreTab = tab; this.go('more'); }
+  goStories(tab: StoriesTab) { this.storiesTab = tab; this.go('stories'); }
   showReport(n: number | null) { this.view = 'report'; this.reportN = n; this.bump(); }
 
   /** Совместимость с панелями: прежний идентификатор панели ведёт в соответствующий раздел. */

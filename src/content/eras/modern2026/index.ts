@@ -19,7 +19,11 @@ export const modern2026: EraPackage = {
   startYear: 2026,
   order: 2,
   worldUrl: 'data/world.json',
-  data: { geo, cities, regions, params, groups, laws, tech, projects, world: { ORGS: ORGS_2026, RIVALS: RIVALS_2026, FRIENDS: FRIENDS_2026 } },
+  data: {
+    geo, cities, regions, params, groups, laws, tech, projects, world: { ORGS: ORGS_2026, RIVALS: RIVALS_2026, FRIENDS: FRIENDS_2026 },
+    // Эпоха отложена: сюжетов нет
+    stories: { STORIES: [], PRESS: {}, TITLES: {} },
+  },
   newGame: buildStart,
   playable: playableCountries,
   featured: ['USA', 'CHN', 'RUS', 'IND', 'DEU', 'GBR', 'FRA', 'JPN', 'BRA', 'TUR', 'UKR', 'IRN', 'SAU', 'POL', 'KAZ', 'ISR', 'EGY', 'NGA', 'IDN', 'MEX'],

@@ -10,11 +10,13 @@ import { StateView } from '../views/StateView';
 import { WorldView } from '../views/WorldView';
 import { ArmyView } from '../views/ArmyView';
 import { MoreView } from '../views/MoreView';
+import { StoriesView } from '../views/StoriesView';
 import { inbox } from '../digest';
 import { warsOf } from '../../core/state';
 
 const NAV: { id: View; label: string; icon: string }[] = [
   { id: 'cabinet', label: 'Кабинет', icon: 'M4 13l2-8h12l2 8v6H4z M4 13h5l1 2h4l1-2h5' },
+  { id: 'stories', label: 'Сюжеты', icon: 'M6 3h9l3 3v15H6z M9 9h6 M9 13h6 M9 17h4' },
   { id: 'state', label: 'Государство', icon: 'M3 9l9-5 9 5 M5 10v8 M9.5 10v8 M14.5 10v8 M19 10v8 M3 20h18' },
   { id: 'world', label: 'Мир', icon: 'M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16 M4 12h16 M12 4c3 3 3 13 0 16 M12 4c-3 3-3 13 0 16' },
   { id: 'army', label: 'Армия', icon: 'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z' },
@@ -42,6 +44,7 @@ export function GameScreen() {
 
   if (!me) return null;
   const atWar = warsOf(s, me.id).length > 0;
+  const storyPending = pending.filter((d) => d.kind.startsWith('story:')).length;
   const nav = (
     <>
       {NAV.map((n) => (
@@ -49,6 +52,7 @@ export function GameScreen() {
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={n.icon} /></svg>
           {n.label}
           {n.id === 'cabinet' && pending.length > 0 && <span className="badge">{pending.length}</span>}
+          {n.id === 'stories' && storyPending > 0 && <span className="badge">{storyPending}</span>}
         </button>
       ))}
     </>
@@ -141,6 +145,7 @@ const ViewBody = memo(function ViewBody({ view }: { view: View; frozen: boolean 
     <>
       {view === 'cabinet' && <Cabinet />}
       {view === 'report' && <TurnReport />}
+      {view === 'stories' && <StoriesView />}
       {view === 'state' && <StateView />}
       {view === 'world' && <WorldView />}
       {view === 'army' && <ArmyView />}

@@ -16,7 +16,7 @@ export function isUrgent(s: GameState, d: Decision): boolean {
     return !!m && URGENT_MESSAGES.has(m.kind);
   }
   if (d.kind.startsWith('event:')) return URGENT_EVENTS.has(d.kind.slice(6));
-  if (d.kind.startsWith('module:')) return !!d.data?.urgent;
+  if (d.kind.startsWith('module:') || d.kind.startsWith('story:')) return !!d.data?.urgent;
   return false;
 }
 export const URGENT_MESSAGE_KINDS: ReadonlySet<string> = URGENT_MESSAGES;

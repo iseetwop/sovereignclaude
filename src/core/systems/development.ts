@@ -14,7 +14,7 @@ import { money } from '../format';
 
 export function researchEfficiency(c: Country): number {
   const uni = c.flags.universities ?? 0;
-  return (0.5 + c.demo.literacy * 0.5) * (1 + lawSum(c, 'research') + techSum(c, 'research') + uni * 0.02) * Math.pow(adminEfficiency(c), 0.3);
+  return (0.5 + c.demo.literacy * 0.5) * (1 + lawSum(c, 'research') + techSum(c, 'research') + uni * 0.02) * Math.pow(adminEfficiency(c), 0.3) * (1 - (c.flags.cadreLoss ?? 0));
 }
 
 /** Стоимость технологии для страны: дешевле, если ею уже владеют многие (диффузия знаний). */
